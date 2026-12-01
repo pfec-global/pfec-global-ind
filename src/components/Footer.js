@@ -25,6 +25,7 @@ const socials = [
 const legalLinks = [
   { label: "Terms & Conditions", href: "/terms-of-use" },
   { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Sitemap", href: "/sitemap" },
 ];
 
 // destinationItems and scholarshipItems come from Strapi (see FooterWithCms.js); without them the built-in lists are used.

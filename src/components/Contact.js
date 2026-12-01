@@ -27,8 +27,9 @@ export default function Contact() {
           </h2>
 
           <p className="mt-3 max-w-xs text-sm text-ink/70 sm:text-base">
-            Few Lines of text goes here Few Lines of text goes here
-            Few Lines of text goes here
+            Planning to study abroad? Share your details and our expert
+            counsellors will guide you on courses, universities, and
+            admissions — completely free.
           </p>
 
           <h3 className="mt-6 font-semibold">Why Choose Us</h3>

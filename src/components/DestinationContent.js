@@ -22,7 +22,7 @@ const universities = [
 const destinations = [
   {
     name: "Australia",
-    text: "Studying abroad is a life-changing experience that opens doors to global opportunities, high-quality education, and personal growth. At PFEC Global, we help aspiring students navigate the complexities of studying in top destinations like Australia, Canada, the USA, the UK, and New Zealand. With over 22,000 successful student placements and partnerships with 550+ leading institutions, we ensure a seamless journey from choosing the right course to securing a student visa.",
+    text: "Australia is home to world-class universities such as the University of Melbourne, the Australian National University, and the University of Sydney. It offers globally recognised degrees, a safe and multicultural environment, part-time work rights while studying, and post-study work visa options, making it a top choice for international students.",
   },
   {
     name: "UK",
