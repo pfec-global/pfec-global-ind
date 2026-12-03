@@ -2,15 +2,23 @@
 
 import { Children, createContext, useContext, useId, useState } from "react";
 
-// Which question is open (only one at a time). Shared by all the items of one FAQ list.
+// Which question is open (only one at a time), by its place in the list. Shared by all the items of one FAQ list.
 const FaqContext = createContext(null);
+// The place of one question in its list (0 = the first)
+const FaqIndex = createContext(0);
 
-// Wraps the questions of one FAQ section
+// Wraps the questions of one FAQ section. The first question starts open.
 export function FaqList({ children }) {
-  const [openId, setOpenId] = useState(null);
+  const [openIndex, setOpenIndex] = useState(0);
   return (
-    <FaqContext.Provider value={{ openId, setOpenId }}>
-      <div className="mt-4 space-y-3">{children}</div>
+    <FaqContext.Provider value={{ openIndex, setOpenIndex }}>
+      <div className="mt-4 space-y-3">
+        {Children.toArray(children).map((child, index) => (
+          <FaqIndex.Provider key={child.key ?? index} value={index}>
+            {child}
+          </FaqIndex.Provider>
+        ))}
+      </div>
     </FaqContext.Provider>
   );
 }
@@ -19,8 +27,9 @@ export function FaqList({ children }) {
 export function FaqItem({ children }) {
   const [question, answer] = Children.toArray(children);
   const id = useId();
-  const { openId, setOpenId } = useContext(FaqContext);
-  const open = openId === id;
+  const index = useContext(FaqIndex);
+  const { openIndex, setOpenIndex } = useContext(FaqContext);
+  const open = openIndex === index;
 
   return (
     <div
@@ -33,7 +42,7 @@ export function FaqItem({ children }) {
           type="button"
           aria-expanded={open}
           aria-controls={id}
-          onClick={() => setOpenId(open ? null : id)}
+          onClick={() => setOpenIndex(open ? null : index)}
           className={`flex w-full cursor-pointer items-center justify-between gap-4 px-4 py-3 text-left font-semibold transition-colors duration-300 hover:text-accent ${
             open ? "text-accent" : "text-ink"
           }`}

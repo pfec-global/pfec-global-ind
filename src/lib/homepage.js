@@ -128,7 +128,8 @@ const mappers = {
 
   // "Explore Popular courses": at most HOME_STUDY_AREAS study areas, sorted by their "order" field.
   // icon is null when Strapi has no icon for the area - the button then shows its name only.
-  // Each button opens the course's page (/courses/<slug>/).
+  // Course pages are turned off for now (see src/app/_courses/page.js): the buttons link nowhere.
+  // When they come back, each button opens the course's page (/courses/<slug>/) again.
   "study-areas": (section) => ({
     heading: text(section.heading),
     items: list(
@@ -138,7 +139,7 @@ const mappers = {
         .slice(0, HOME_STUDY_AREAS),
       (area) => ({
         name: area.name.trim(),
-        href: area.slug ? `/courses/${area.slug.trim()}` : "#",
+        // href: area.slug ? `/courses/${area.slug.trim()}` : "#",
         icon: toImage(area.icon),
       }),
     ),

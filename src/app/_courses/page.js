@@ -1,3 +1,6 @@
+// TURNED OFF FOR NOW: the "_" in the "_courses" folder name keeps this page and the course details pages
+// out of the site (Next.js private folder). To bring /courses/ and /courses/<slug>/ back, rename the folder to
+// "courses" and put back the links marked "Course pages are turned off" (search the project for that text).
 import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";

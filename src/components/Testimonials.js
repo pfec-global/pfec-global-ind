@@ -24,7 +24,7 @@ const GAP = 16; // gap-4 between cards
 const AUTOPLAY_MS = 4000;
 
 // items come from Strapi (every testimonial, no limit); without them the built-in testimonials are shown.
-// The photo is optional: a testimonial without one shows no picture at all.
+// The photo is optional: a testimonial without one shows the first letter of the student's name instead.
 // heading and subheading (from Strapi) are shown above the slider when they are given, and left out otherwise.
 export default function Testimonials({ items = testimonials, heading, subheading }) {
   const trackRef = useRef(null);
@@ -114,7 +114,7 @@ export default function Testimonials({ items = testimonials, heading, subheading
               <blockquote className="line-clamp-6 flex-1 text-sm leading-relaxed">{item.text}</blockquote>
 
               <figcaption className="mt-5 flex items-center gap-3">
-                {item.photo && (
+                {item.photo ? (
                   <Image
                     src={item.photo}
                     alt={item.name}
@@ -122,6 +122,16 @@ export default function Testimonials({ items = testimonials, heading, subheading
                     height={56}
                     className="h-14 w-14 shrink-0 rounded-full object-cover"
                   />
+                ) : (
+                  // No photo in Strapi: the first letter of the student's name in a round badge of the same size
+                  item.name?.trim() && (
+                    <span
+                      aria-hidden="true"
+                      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-indigo/10 text-2xl font-semibold uppercase text-indigo"
+                    >
+                      {item.name.trim().charAt(0)}
+                    </span>
+                  )
                 )}
                 <div className="flex-1">
                   <p className="font-semibold">{item.name}</p>

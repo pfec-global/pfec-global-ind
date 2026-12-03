@@ -4,7 +4,7 @@ import { countryHref } from "@/lib/homepage";
 import { getCountrySlugs } from "@/lib/countryDetail";
 import { getScholarshipSlugs } from "@/lib/scholarshipDetail";
 import { getEventSlugs } from "@/lib/eventDetail";
-import { getCourses } from "@/lib/courses";
+// import { getCourses } from "@/lib/courses"; // course pages are turned off for now (see src/app/_courses/page.js)
 import { getBlogAuthorSlugs, getBlogCategorySlugs, getBlogPostSlugs } from "@/lib/blogs";
 
 // Every page of the site, in groups - shared by /sitemap.xml (src/app/sitemap.js) and the /sitemap/ page,
@@ -21,7 +21,7 @@ const FALLBACK_PAGES = [
   "/awards-and-achievements",
   "/blog",
   "/contact-us",
-  "/courses",
+  // "/courses", // Course pages are turned off for now (see src/app/_courses/page.js)
   "/destination-page",
   "/events",
   "/health-insurance",
@@ -89,7 +89,7 @@ export async function getSitePages() {
     findStaticPages().catch(() => FALLBACK_PAGES),
     getCountrySlugs(),
     getScholarshipSlugs(),
-    getCourses(),
+    null, // getCourses() - course pages are turned off for now (see src/app/_courses/page.js)
     getEventSlugs(),
     getBlogPostSlugs(),
     getBlogCategorySlugs(),
@@ -105,13 +105,14 @@ export async function getSitePages() {
     { title: "Main Pages", pages: mainPages },
     { title: "Study Destinations", pages: fromSlugs(countries, countryHref).sort(byLabel) },
     { title: "Scholarships", pages: fromSlugs(scholarships, (slug) => `/${slug}`).sort(byLabel) },
-    {
-      title: "Courses",
-      pages: (courses ?? [])
-        .filter((course) => course?.slug?.trim())
-        .map((course) => ({ href: `/courses/${course.slug.trim()}`, label: course.name?.trim() || labelFromSlug(course.slug) }))
-        .sort(byLabel),
-    },
+    // Course pages are turned off for now (see src/app/_courses/page.js)
+    // {
+    //   title: "Courses",
+    //   pages: (courses ?? [])
+    //     .filter((course) => course?.slug?.trim())
+    //     .map((course) => ({ href: `/courses/${course.slug.trim()}`, label: course.name?.trim() || labelFromSlug(course.slug) }))
+    //     .sort(byLabel),
+    // },
     { title: "Events", pages: fromSlugs(events, (slug) => `/events/${slug}`).sort(byLabel) },
     { title: "Blog Categories", pages: fromSlugs(categories, (slug) => `/category/${slug}`).sort(byLabel) },
     { title: "Blog Authors", pages: fromSlugs(authors, (slug) => `/author/${slug}`).sort(byLabel) },

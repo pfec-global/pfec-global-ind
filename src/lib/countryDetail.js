@@ -44,7 +44,8 @@ export async function getCountryDetail(slug) {
       .filter((course) => course?.name?.trim())
       .map((course) => ({
         name: course.name.trim(),
-        href: course.slug?.trim() ? `/courses/${course.slug.trim()}` : "#",
+        // Course pages are turned off for now (see src/app/_courses/page.js): the buttons link nowhere
+        // href: course.slug?.trim() ? `/courses/${course.slug.trim()}` : "#",
         icon: toImage(course.icon),
       })),
   };

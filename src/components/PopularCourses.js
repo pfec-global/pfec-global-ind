@@ -39,11 +39,16 @@ export default function PopularCourses({ heading, items = courses, moreHref }) {
           )}
 
           <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
-            {items.map(toItem).map(({ name, href = "#", icon }, i) => (
+            {items.map(toItem).map(({ name, href, icon }, i) => {
+              // A course without a link (course pages are turned off for now) is a plain card: no arrow, no hover lift
+              const Card = href ? Link : "div";
+              return (
               <motion.div key={name} {...fadeUp(i * 0.06)}>
-                <Link
-                  href={href}
-                  className="group flex h-full items-center justify-between gap-3 rounded-lg border border-black/5 bg-white px-3.5 py-3 text-[13px] leading-snug shadow-sm transition duration-300 hover:-translate-y-1.5 hover:border-accent/30 hover:shadow-xl"
+                <Card
+                  {...(href ? { href } : {})}
+                  className={`group flex h-full items-center justify-between gap-3 rounded-lg border border-black/5 bg-white px-3.5 py-3 text-[13px] leading-snug shadow-sm ${
+                    href ? "transition duration-300 hover:-translate-y-1.5 hover:border-accent/30 hover:shadow-xl" : ""
+                  }`}
                 >
                   <span className="flex items-center gap-2.5">
                     {icon && (
@@ -57,18 +62,21 @@ export default function PopularCourses({ heading, items = courses, moreHref }) {
                     )}
                     {name}
                   </span>
-                  <svg
-                    className="h-3.5 w-3.5 shrink-0 text-accent transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <path d="M6 18L18 6M9 6h9v9" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </Link>
+                  {href && (
+                    <svg
+                      className="h-3.5 w-3.5 shrink-0 text-accent transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                    >
+                      <path d="M6 18L18 6M9 6h9v9" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </Card>
               </motion.div>
-            ))}
+              );
+            })}
           </div>
 
           {moreHref && (

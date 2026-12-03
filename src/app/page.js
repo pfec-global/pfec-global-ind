@@ -60,7 +60,9 @@ export default async function Home() {
       {/* CourseFinder search, just above "Top Institutions across the Globe" */}
       <CourseFinder />
       {cms.countries?.items && <Destinations {...onlyFromCms(cms.countries)} />}
-      {cms["study-areas"]?.items && <PopularCourses {...onlyFromCms(cms["study-areas"])} moreHref="/courses" />}
+      {/* Course pages are turned off for now (see src/app/_courses/page.js): no "Explore All Courses" button.
+          When they come back, add moreHref="/courses" again. */}
+      {cms["study-areas"]?.items && <PopularCourses {...onlyFromCms(cms["study-areas"])} />}
       <Steps />
       {cms.events?.items && <Events {...onlyFromCms(cms.events)} />}
       <Achievements />
