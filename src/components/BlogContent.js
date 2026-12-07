@@ -70,10 +70,14 @@ const components = {
   // A vertical line between columns: every cell has a line on its right except the last one of its row.
   // (A cell spanning several rows keeps its line all the way down.)
   // The header cells get a light pink background - also when the HTML table has no <thead>.
+  // Pictures in a cell are usually logos (IELTS, TOEFL...) that reach the edge of the file: they keep square
+  // corners, as the rounded corners of the article images would cut off their edges.
   th: ({ node, ...props }) => (
-    <th className="border-r border-indigo/15 bg-[#FDECEB] px-4 py-3 last:border-r-0" {...props} />
+    <th className="border-r border-indigo/15 bg-[#FDECEB] px-4 py-3 last:border-r-0 [&_img]:rounded-none" {...props} />
   ),
-  td: ({ node, ...props }) => <td className="border-r border-indigo/15 px-4 py-3 align-top last:border-r-0" {...props} />,
+  td: ({ node, ...props }) => (
+    <td className="border-r border-indigo/15 px-4 py-3 align-top last:border-r-0 [&_img]:rounded-none" {...props} />
+  ),
   hr: ({ node, ...props }) => <hr className="my-8 border-ink/15" {...props} />,
   // FAQ accordion: these four tags are created by rehypeFaqAccordion, they are not real HTML
   "faq-list": ({ node, ...props }) => <FaqList {...props} />,
