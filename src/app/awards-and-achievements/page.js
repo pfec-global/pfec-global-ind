@@ -24,8 +24,10 @@ export async function generateMetadata() {
 }
 
 export default async function AwardsAndAchievements() {
-  // The trophies come from Strapi (GET /api/award-page); without them their section is left out
-  const { awards } = await getAwardPage();
+  // Both come from the awards in Strapi (GET /api/award-page):
+  // - "Our Awards" (AwardTrophies): their pictures; without any, the section is left out
+  // - "Awards Gallery": one card per university ("awardedBy") listing its awards; without any, the built-in cards
+  const { awards, gallery } = await getAwardPage();
 
   return (
     <main>
@@ -34,7 +36,7 @@ export default async function AwardsAndAchievements() {
       <AwardTrophies awards={awards} />
       <Certifications />
       <Recognitions />
-      <AwardsGallery />
+      <AwardsGallery items={gallery} />
       <Contact />
     </main>
   );

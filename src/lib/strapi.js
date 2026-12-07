@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { cacheLife, cacheTag } from "next/cache";
+import { cacheLife, cacheTag, io } from "next/cache";
 
 // Talks to the Strapi CMS. Server only: STRAPI_URL and STRAPI_TOKEN never reach the browser.
 
@@ -39,6 +39,11 @@ async function fetchStrapiCached(path, tag) {
 // tag is the name used to refresh this answer from the webhook (only matters while caching is on).
 // cache(): a page and its SEO tags both need the same answer, so within one page view Strapi is asked only once.
 export const getFromStrapi = cache(async function getFromStrapi(path, tag) {
+  // Node's fetch reads the clock (Date.now()) when an answer has arrived. While Next.js prerenders a page that
+  // stops it with "encountered the unstable value Date.now()". io() keeps an uncached call out of the prerender
+  // (it waits for the visit); inside "use cache", generateStaticParams and a real visit it lets the call go
+  // straight on. Outside the try below, so this wait is never mistaken for Strapi failing.
+  if (!CACHE_STRAPI) await io();
   try {
     return CACHE_STRAPI ? await fetchStrapiCached(path, tag) : await fetchStrapi(path);
   } catch (error) {
