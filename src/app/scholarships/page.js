@@ -8,6 +8,7 @@ import Reasons from "@/components/Reasons";
 import Factors from "@/components/Factors";
 import Scholarship from "@/components/Scholarship";
 import Steps from "@/components/Steps";
+import TestimonialsWithCms from "@/components/TestimonialsWithCms";
 import Contact from "@/components/Contact";
 import DestinationContent from "@/components/DestinationContent";
 
@@ -46,6 +47,8 @@ export default async function ScholarshipsPage() {
       <Scholarship />
       {/* Same components as the home page */}
       <Steps />
+      {/* Student testimonials from Strapi, as on the other service pages */}
+      <TestimonialsWithCms />
       <Contact />
       <DestinationContent />
     </>

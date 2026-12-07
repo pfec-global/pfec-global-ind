@@ -54,7 +54,10 @@ const awards = [
   },
   {
     name: "Australian Catholic University",
-    logo: "/images/awards/Frame 1000002098.png",
+    // public/images/awards/Frame 1000002098.png was exported without the logo (only the CRICOS line is in it),
+    // so the name is written out until a correct logo file replaces it: put logo back then, and remove cricos.
+    logo: null,
+    cricos: "00004G",
     awards: ["2024 Silver Award"],
   },
   {

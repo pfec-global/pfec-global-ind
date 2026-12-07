@@ -19,16 +19,24 @@ function AwardCard({ item }) {
           Recognized by
         </span>
 
-        <div className="relative h-[70px] w-full">
-          <Image
-            src={item.logo}
-            alt={`${item.name} logo`}
-            fill
-            draggable={false}
-            className="object-contain transition-transform duration-500 group-hover:scale-105"
-            sizes="288px"
-          />
-        </div>
+        {/* Without a logo file, the university's name (and CRICOS code) are written out instead */}
+        {item.logo ? (
+          <div className="relative h-[70px] w-full">
+            <Image
+              src={item.logo}
+              alt={`${item.name} logo`}
+              fill
+              draggable={false}
+              className="object-contain transition-transform duration-500 group-hover:scale-105"
+              sizes="288px"
+            />
+          </div>
+        ) : (
+          <div className="flex h-[70px] w-full flex-col items-center justify-center text-center">
+            <span className="text-base font-bold leading-tight text-navy">{item.name}</span>
+            {item.cricos && <span className="mt-1.5 text-[10px] text-black/70">CRICOS: {item.cricos}</span>}
+          </div>
+        )}
       </div>
 
       {/* Awards Content */}

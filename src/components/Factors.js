@@ -7,7 +7,7 @@ const factors = [
   "Evaluate tuition fees, living expenses, scholarships, travel and insurance.",
   "Understand the reputation of the institution that you are applying to.",
   "Familiarize yourself with visa process and rules for international students",
-  "Choosing the right Study Destination based on your aspirations",
+  "Explore Global Study Destinations and Find the Perfect Fit for Your Education and Future Career",
 ];
 
 export default function Factors() {
