@@ -23,7 +23,7 @@ export default function Contact() {
         {/* Left Content */}
         <motion.div {...fadeUp()}>
           <h2 className="text-2xl font-semibold sm:text-3xl">
-            Contact Us Section
+            Contact Us
           </h2>
 
           <p className="mt-3 max-w-xs text-sm text-ink/70 sm:text-base">

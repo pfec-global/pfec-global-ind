@@ -1,13 +1,16 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-const destinations = [
+// "Preferred Study Destination" choices. They are the countries of the "Destination" menu, loaded from
+// /api/destinations (src/app/api/destinations/route.js) when the form opens; this built-in list shows
+// until they arrive, and stays if Strapi sends none. "Help me decide" is always added at the end.
+const builtInDestinations = [
   "Australia", "UK", "Canada", "USA", "Ireland",
   "New Zealand", "Germany", "Dubai", "Malaysia",
-  "Help me decide",
 ];
+const HELP_ME_DECIDE = "Help me decide";
 
 const offices = [
   "Chennai", "Bangalore", "Hyderabad", "Mumbai",
@@ -43,6 +46,19 @@ export default function AdmissionForm() {
   });
 
   const [errors, setErrors] = useState({});
+  const [destinations, setDestinations] = useState(builtInDestinations);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/destinations/", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (data?.countries?.length) setDestinations(data.countries);
+      })
+      // Offline, aborted or an error: keep the built-in list
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -189,7 +205,7 @@ export default function AdmissionForm() {
         </div>
 
         {selectField("office", "Your Nearest PFEC Office", offices)}
-        {selectField("destination", "Your Preferred Study Destination", destinations)}
+        {selectField("destination", "Your Preferred Study Destination", [...destinations, HELP_ME_DECIDE])}
         {selectField("englishTest", "English Language Test Status", englishTestStatuses)}
         {selectField("funding", "How Do You Plan To Fund Your Studies", fundingOptions)}
 

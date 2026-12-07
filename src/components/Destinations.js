@@ -7,6 +7,7 @@ import useDragScroll from "@/hooks/useDragScroll";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
 import HighlightText from "@/components/HighlightText";
+import { cardSizes } from "@/lib/destinationImages";
 
 // Built-in cards, used when Strapi does not send the countries. image: null shows the placeholder.
 const destinations = [
@@ -21,6 +22,14 @@ const destinations = [
   "Dubai",
   "Malaysia",
 ].map((name) => ({ name, href: `/study-in-${name.toLowerCase().replaceAll(" ", "-")}`, image: null }));
+
+// Card width in CSS px / vw at each breakpoint (matches the card classes below)
+const CARD_WIDTHS = [
+  ["(min-width: 1024px)", 200, "px"],
+  ["(min-width: 768px)", 29, "vw"],
+  ["(min-width: 640px)", 38, "vw"],
+  [null, 62, "vw"],
+];
 
 // heading, subheading and items ({ name, href, image }) come from Strapi; without them the built-in content is used
 // A heading or subheading passed as null is left out (the home page does this for fields Strapi does not send).
@@ -103,7 +112,9 @@ export default function Destinations({
                     src={country.image.src}
                     alt={country.image.alt}
                     fill
-                    sizes="(min-width: 1024px) 200px, (min-width: 640px) 38vw, 62vw"
+                    // The file is picked for the width the photo is drawn at, at quality 85, so it stays sharp
+                    sizes={cardSizes(country.image, CARD_WIDTHS)}
+                    quality={85}
                     draggable={false}
                     className="object-cover transition-transform duration-500 group-hover:scale-110"
                   />

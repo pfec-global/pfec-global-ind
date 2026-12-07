@@ -139,7 +139,7 @@ export default function WhyTrust() {
           </ul>
         </div>
 
-        {/* Affiliations */}
+        {/* Affiliations & Recognition: hidden for now. To show it again, remove this comment wrapper.
         <div className="mt-8 flex flex-col gap-6 rounded-2xl border border-neutral-200 bg-white p-6 lg:flex-row lg:items-center lg:justify-between xl:mt-[calc(2.6*var(--bu))] xl:min-h-[calc(11*var(--bu))] xl:rounded-[calc(1.15*var(--bu))] xl:px-[calc(1.9*var(--bu))] xl:py-[calc(1*var(--bu))]">
           <div>
             <h3 className="text-xl font-bold text-neutral-900 xl:text-[length:calc(1.45*var(--bu))]">
@@ -152,8 +152,8 @@ export default function WhyTrust() {
             </p>
           </div>
 
-          {/* The logos pop in one after another, float, a light keeps sweeping across them, and on hover the
-              round badges spin like a coin, the others grow and tilt (CertLogo, the same as Certifications.js) */}
+          The logos pop in one after another, float, a light keeps sweeping across them, and on hover the
+          round badges spin like a coin, the others grow and tilt (CertLogo, the same as Certifications.js)
           <CertShineStyle />
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-4 xl:gap-x-[calc(1.4*var(--bu))]">
             {affiliations.map(({ src, className, ...logo }, index) => (
@@ -163,6 +163,7 @@ export default function WhyTrust() {
             ))}
           </ul>
         </div>
+        */}
       </div>
     </section>
   );
