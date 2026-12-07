@@ -15,7 +15,7 @@ import Partners from "@/components/Partners";
 import LeadershipTeam from "@/components/LeadershipTeam";
 import AwardTrophies from "@/components/AwardTrophies";
 import Certifications from "@/components/Certifications";
-import Recognitions from "@/components/Recognitions";
+// import Recognitions from "@/components/Recognitions";
 import HomeTestimonials from "@/components/HomeTestimonials";
 import Blogs from "@/components/Blogs";
 import Faq from "@/components/Faq";
@@ -85,7 +85,8 @@ export default async function Home() {
       {cms.awards?.awards && <AwardTrophies {...onlyFromCms(cms.awards)} slider />}
       {/* "Our Professional Certifications, Memberships, and Partnerships" and "Recognitions": animated logos */}
       <Certifications />
-      <Recognitions />
+      {/* Recognitions: hidden on the home page for now */}
+      {/* <Recognitions /> */}
       {morePartners?.items && <Partners {...onlyFromCms(morePartners)} />}
       <HomeTestimonials />
       {latestBlogs && <Blogs items={latestBlogs} />}
