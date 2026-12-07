@@ -10,7 +10,7 @@ import PopularCourses from "@/components/PopularCourses";
 import Steps from "@/components/Steps";
 import Events from "@/components/Events";
 import Achievements from "@/components/Achievements";
-import WhyTrust from "@/components/WhyTrust";
+// import WhyTrust from "@/components/WhyTrust";
 import Partners from "@/components/Partners";
 import LeadershipTeam from "@/components/LeadershipTeam";
 import AwardTrophies from "@/components/AwardTrophies";
@@ -80,7 +80,8 @@ export default async function Home() {
       <Steps />
       {cms.events?.items && <Events {...onlyFromCms(cms.events)} />}
       <Achievements />
-      <WhyTrust />
+      {/* "Why Trust PFEC": hidden on the home page for now (still shown on the branch pages) */}
+      {/* <WhyTrust /> */}
       {cms.partnerships?.items && <Partners {...onlyFromCms(cms.partnerships)} />}
       {cms.leadership?.leaders && <LeadershipTeam {...onlyFromCms(cms.leadership)} background="bg-[#f9f9f9]" />}
       {cms.awards?.awards && <AwardTrophies {...onlyFromCms(cms.awards)} slider />}
