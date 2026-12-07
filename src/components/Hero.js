@@ -3,6 +3,7 @@ import Link from "next/link";
 import * as motion from "motion/react-client";
 import { fadeUpOnLoad } from "@/lib/motion";
 import HeroSlider from "@/components/HeroSlider";
+import HeroCustomCode from "@/components/HeroCustomCode";
 import HighlightText from "@/components/HighlightText";
 
 // Country labels on the desktop banner. left/top are % of the banner, width/height are the image's pixel size.
@@ -82,9 +83,12 @@ function CountryLabels({ labels, folder, bannerWidth }) {
   ));
 }
 
-// The home page hero. slides, autoplay and autoplaySpeed come from the hero section in Strapi (see src/lib/homepage.js):
-// with at least one slide the slider is shown, otherwise the built-in banner below.
-export default function Hero({ slides, autoplay, autoplaySpeed }) {
+// The home page hero, from the hero section in Strapi (see src/lib/homepage.js). Its heroType picks what is shown:
+// - "customCode": the HTML written in Strapi (customCode = { html, scripts })
+// - "slider": the slides, with autoplay and autoplaySpeed
+// With neither, the built-in banner below.
+export default function Hero({ customCode, slides, autoplay, autoplaySpeed }) {
+  if (customCode) return <HeroCustomCode {...customCode} />;
   if (slides) return <HeroSlider slides={slides} autoplay={autoplay} autoplaySpeed={autoplaySpeed} />;
   return <DefaultHero />;
 }

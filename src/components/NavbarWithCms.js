@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { getDestinationPage } from "@/lib/destinationPage";
 import { getScholarshipPage } from "@/lib/scholarshipPage";
 import Navbar from "@/components/Navbar";
@@ -12,6 +13,9 @@ const toMenuItem = (item) => ({ label: item.label, href: item.href, flag: item.f
 // Scholarships from GET /api/scholarship-page (logo = the scholarship's logo, or else the country's flag).
 // A dropdown that Strapi sends nothing for keeps its built-in list.
 export default async function NavbarWithCms() {
+  // Read on each visit, like the footer (FooterWithCms.js): without this, Next.js meets Date.now() in the call to
+  // Strapi while it prerenders the page, and stops with "encountered the unstable value Date.now()"
+  await connection();
   const [destinationPage, scholarshipPage] = await Promise.all([getDestinationPage(), getScholarshipPage()]);
   return (
     <Navbar

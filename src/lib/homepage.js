@@ -1,6 +1,7 @@
 import { getFromStrapi, toImage } from "@/lib/strapi";
 import { toLeaderCards } from "@/lib/leadershipPage";
 import { toAwardCards } from "@/lib/awardPage";
+import { prepareCustomCode } from "@/lib/customCode";
 
 // Home page content from Strapi (GET /api/homepage), reshaped into the props of the home page sections.
 // Every value is optional: a section, heading or list that is missing or empty comes back as undefined,
@@ -76,8 +77,16 @@ export const eventCard = (event) => ({
 
 // One function per Strapi section (__component: "sections.<name>")
 const mappers = {
-  // Every slide of the hero slider. Each part of a slide is optional: a slide is only dropped when it has nothing to show.
+  // The hero has two kinds, picked with heroType in Strapi:
+  // - "customCode": the HTML written in the customCode field, shown as it is -> { customCode: { html, scripts } }
+  // - "slider" (or nothing): the slides -> { slides, autoplay, autoplaySpeed }
+  // When "customCode" is picked but the field is empty, the slides are shown instead.
   hero: (section) => {
+    const code = section.heroType === "customCode" ? text(section.customCode) : undefined;
+    // Its CSS is limited to the hero (.hero-custom-code, the box drawn by src/components/HeroCustomCode.js)
+    if (code) return { customCode: prepareCustomCode(code, ".hero-custom-code") };
+
+    // Every slide of the slider. Each part of a slide is optional: a slide is only dropped when it has nothing to show.
     const slides = (section.slides ?? [])
       .map((slide) => ({
         id: slide.id,

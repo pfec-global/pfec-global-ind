@@ -67,7 +67,8 @@ export default async function Home() {
 
   return (
     <>
-      {cms.hero?.slides && <Hero {...cms.hero} />}
+      {/* Hero: the slider, or the custom HTML when its type in Strapi is "customCode" */}
+      {(cms.hero?.slides || cms.hero?.customCode) && <Hero {...cms.hero} />}
       {/* The cards are the four service pages; Strapi gives the heading and the pictures */}
       {cms.services?.items && <Services {...onlyFromCms(cms.services)} />}
       {/* CourseFinder search, just above "Top Institutions across the Globe" */}

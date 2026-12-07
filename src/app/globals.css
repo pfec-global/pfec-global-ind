@@ -260,3 +260,44 @@ html:has(.branch-page) {
   font-weight: 500;
   line-height: 1;
 }
+
+/* Home hero written as HTML in Strapi (heroType "customCode", src/components/HeroCustomCode.js).
+   Starting styles so simple HTML looks like the site, e.g.
+   <div class="hero-custom"><h1>Title</h1><p>Text</p><a href="/contact-us" class="btn">Button</a></div>
+   :where() gives them no weight, so any CSS in a <style> tag of the custom code wins over them. */
+:where(.hero-custom-code) {
+  display: block;
+  background: #fff;
+}
+:where(.hero-custom-code .hero-custom) {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 3.5rem 1rem;
+  text-align: center;
+}
+:where(.hero-custom-code) :where(h1, h2) {
+  font-family: var(--font-serif);
+  font-size: clamp(1.875rem, 4.5vw, 3.25rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+:where(.hero-custom-code) :where(p) {
+  margin-top: 1rem;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+}
+:where(.hero-custom-code .btn) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: opacity 0.3s;
+}
+:where(.hero-custom-code .btn:hover) {
+  opacity: 0.9;
+}
