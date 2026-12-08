@@ -23,8 +23,8 @@ const buildLinks = (destinationItems, scholarshipItems) => [
   { label: "About us", href: "/about-pfec-global", items: aboutItems },
   { label: "Destination", href: "/destination-page", items: destinationItems },
   { label: "Our Services", href: "/service-archive-page", items: serviceItems },
-  // Blog posts (/blog/<post>/) also highlight Resources
-  { label: "Resources", href: "#", section: "/blog", items: resourceItems },
+  // Resources opens the blog list page (its dropdown still opens on hover); blog posts (/blog/<post>/) also highlight it
+  { label: "Resources", href: "/blog", section: "/blog", items: resourceItems },
   { label: "Scholarships", href: "/scholarships", section: "/scholarships", items: scholarshipItems },
   { label: "Contact us", href: "/contact-us" },
 ];

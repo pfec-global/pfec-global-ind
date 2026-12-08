@@ -2,10 +2,11 @@ import Image from "next/image";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { PlaneRibbon } from "@/components/HeroDecorations";
 
 export default function AwardsHero() {
   return (
-    <section className="overflow-hidden bg-[#e8f8fc] pt-12 sm:pt-16 lg:pt-20">
+    <section className="overflow-hidden bg-[#e8f8fc] pt-12 sm:pt-16 lg:pt-6">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
 
         {/* Left Content */}
@@ -48,13 +49,14 @@ export default function AwardsHero() {
         {/* Right Hero Image */}
         <motion.div
           {...fadeUp(0.12)}
-          className="flex justify-center self-end lg:justify-end"
+          className="flex justify-center self-end lg:justify-end lg:pt-24"
         >
-          <div className="relative aspect-[3/2] w-full max-w-[650px]">
+          {/* Hover: the three bars grow taller one after another and the people zoom in a little from the bottom */}
+          <div className="group relative aspect-[3/2] w-full max-w-[650px]">
             {/* The three slanted bars behind the people - same colours as in Key Highlights */}
-            <span className="absolute bottom-0 left-[3%] top-[14%] w-[20%] -skew-x-[20deg] bg-[#150f92]" />
-            <span className="absolute bottom-0 left-[33%] top-[14%] w-[20%] -skew-x-[20deg] bg-[#958bc1]" />
-            <span className="absolute bottom-0 left-[63%] top-[14%] w-[20%] -skew-x-[20deg] bg-[#c8cce6]" />
+            <span className="absolute bottom-0 left-[3%] top-[14%] w-[20%] -skew-x-[20deg] bg-[#150f92] transition-[top] duration-500 ease-out group-hover:top-[9%]" />
+            <span className="absolute bottom-0 left-[33%] top-[14%] w-[20%] -skew-x-[20deg] bg-[#958bc1] transition-[top] delay-75 duration-500 ease-out group-hover:top-[9%]" />
+            <span className="absolute bottom-0 left-[63%] top-[14%] w-[20%] -skew-x-[20deg] bg-[#c8cce6] transition-[top] delay-150 duration-500 ease-out group-hover:top-[9%]" />
             {/* award.png has a wide empty area on its left: object position frames just the people */}
             <Image
               src="/images/award.png"
@@ -63,8 +65,11 @@ export default function AwardsHero() {
               priority
               // The picture is drawn about twice as wide as its frame (the sides are cut off), and sizes has to say so
               sizes="(min-width: 1024px) 1330px, 205vw"
-              className="object-cover object-[93%_bottom]"
+              className="origin-bottom object-cover object-[93%_bottom] transition-transform duration-700 ease-out group-hover:scale-105"
             />
+            {/* The ribbon line with the gliding paper plane just above the picture, at the same size and place as on the
+                country pages (DetailHero.js) - lg:pt-24 above makes room for it. Laptops only, like the other heroes. */}
+            <PlaneRibbon className="bottom-full left-[8%] mb-2 hidden w-[55%] lg:block" />
           </div>
         </motion.div>
 

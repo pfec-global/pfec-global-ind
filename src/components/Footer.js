@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FaLinkedin, FaYoutubeSquare, FaFacebookSquare, FaInstagramSquare } from "react-icons/fa";
-import { FaPhone, FaSquareXTwitter } from "react-icons/fa6";
+import { FaLocationDot, FaPhone, FaSquareXTwitter } from "react-icons/fa6";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
 import { destinations, scholarships } from "@/data/countries";
-import { officeCountries } from "@/data/offices";
+import { officeCountries, officeMapUrl } from "@/data/offices";
 import { serviceItems } from "@/data/services";
 
 // The branches listed under "PFEC Global Offices in India" - the India offices of src/data/offices.js
@@ -14,12 +14,23 @@ const indiaOffices = officeCountries.find((country) => country.id === "india")?.
 // Footer lists stay short: only the first few lines of each are shown
 const firstFew = (items, count = 5) => items.slice(0, count);
 
+// "Follow Us" icons. Only the ones with an href are shown (the others are hidden until their link is added here),
+// and the whole "Follow Us" block is left out when none has a link. They open in a new tab.
 const socials = [
-  { label: "LinkedIn", Icon: FaLinkedin, color: "text-[#0a66c2]" },
-  { label: "YouTube", Icon: FaYoutubeSquare, color: "text-[#e62117]" },
-  { label: "Facebook", Icon: FaFacebookSquare, color: "text-[#1b3f8b]" },
-  { label: "Instagram", Icon: FaInstagramSquare, color: "text-[#d6249f]" },
-  { label: "X", Icon: FaSquareXTwitter, color: "text-black" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/pfec-global-india/", Icon: FaLinkedin, color: "text-[#0a66c2]" },
+  { label: "YouTube", href: "https://www.youtube.com/@PFECGlobalIndia", Icon: FaYoutubeSquare, color: "text-[#e62117]" },
+  { label: "Facebook", href: "", Icon: FaFacebookSquare, color: "text-[#1b3f8b]" },
+  { label: "Instagram", href: "", Icon: FaInstagramSquare, color: "text-[#d6249f]" },
+  { label: "X", href: "", Icon: FaSquareXTwitter, color: "text-black" },
+].filter((social) => social.href);
+
+// The small icons on an India office card, in this order - one for each link in the office's socials
+// (src/data/offices.js); a network without a link there is left out
+const officeSocials = [
+  { key: "facebook", label: "Facebook", Icon: FaFacebookSquare, color: "text-[#1b3f8b]" },
+  { key: "instagram", label: "Instagram", Icon: FaInstagramSquare, color: "text-[#d6249f]" },
+  { key: "linkedin", label: "LinkedIn", Icon: FaLinkedin, color: "text-[#0a66c2]" },
+  { key: "youtube", label: "YouTube", Icon: FaYoutubeSquare, color: "text-[#e62117]" },
 ];
 
 const legalLinks = [
@@ -78,19 +89,25 @@ export default function Footer({
               education consultancy and end-to-end support.
             </p>
 
-            <p className="mt-6 font-semibold">Follow Us</p>
-            <div className="mt-3 flex gap-3">
-              {socials.map((social) => (
-                <Link
-                  key={social.label}
-                  href="#"
-                  aria-label={social.label}
-                  className={`hover:opacity-80 ${social.color}`}
-                >
-                  <social.Icon className="h-7 w-7" />
-                </Link>
-              ))}
-            </div>
+            {socials.length > 0 && (
+              <>
+                <p className="mt-6 font-semibold">Follow Us</p>
+                <div className="mt-3 flex gap-3">
+                  {socials.map((social) => (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`PFEC Global on ${social.label}`}
+                      className={`transition duration-300 hover:-translate-y-0.5 hover:opacity-80 ${social.color}`}
+                    >
+                      <social.Icon className="h-7 w-7" />
+                    </a>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           {/* Link lists */}
@@ -128,6 +145,17 @@ export default function Footer({
                     <FaPhone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     {office.phone}
                   </a>
+                  {/* Opens the office on Google Maps in a new tab */}
+                  <a
+                    href={officeMapUrl(office)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Show the ${office.city} office on Google Maps`}
+                    className="group mt-2 flex w-fit items-center gap-2 transition-colors hover:text-accent"
+                  >
+                    <FaLocationDot className="h-3.5 w-3.5 shrink-0 text-accent transition-transform duration-300 group-hover:-translate-y-0.5" aria-hidden="true" />
+                    Show on Map
+                  </a>
                   <p className="mt-2">
                     <Link
                       href={office.learnMoreHref ?? "/contact-us"}
@@ -137,26 +165,68 @@ export default function Footer({
                       Learn More &gt;&gt;
                     </Link>
                   </p>
+                  {/* The office's own social pages - only the ones that have a link */}
+                  {officeSocials.some((social) => office.socials?.[social.key]) && (
+                    <div className="mt-3 flex gap-2.5">
+                      {officeSocials
+                        .filter((social) => office.socials?.[social.key])
+                        .map((social) => (
+                          <a
+                            key={social.key}
+                            href={office.socials[social.key]}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`PFEC Global ${office.city} on ${social.label}`}
+                            className={`transition duration-300 hover:-translate-y-0.5 hover:opacity-80 ${social.color}`}
+                          >
+                            <social.Icon className="h-6 w-6" />
+                          </a>
+                        ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* Countries with a PFEC office - same list as the contact page, India first */}
+        {/* Countries with a PFEC office - same list as the contact page, India first. Each flag opens the PFEC
+            website of its country (website in src/data/offices.js) - another country's site in a new tab; a country
+            without a website links to the contact page */}
         <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 border-t border-black/10 py-5 text-sm font-medium">
-          {officeCountries.map((country) => (
-            <Link key={country.id} href="/contact-us" className="flex items-center gap-2 hover:text-accent">
-              <Image
-                src={country.flag}
-                alt=""
-                width={24}
-                height={24}
-                className="h-6 w-6 rounded-full object-cover"
-              />
-              {country.name}
-            </Link>
-          ))}
+          {officeCountries.map((country) => {
+            const href = country.website ?? "/contact-us";
+            const external = /^https?:\/\//.test(href);
+            const content = (
+              <>
+                <Image
+                  src={country.flag}
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="h-6 w-6 rounded-full object-cover transition-transform duration-300 group-hover:scale-110"
+                />
+                {country.name}
+              </>
+            );
+            const className = "group flex items-center gap-2 transition-colors hover:text-accent";
+            return external ? (
+              <a
+                key={country.id}
+                href={href}
+                target="_blank"
+                rel="noopener"
+                aria-label={`PFEC Global ${country.name} website`}
+                className={className}
+              >
+                {content}
+              </a>
+            ) : (
+              <Link key={country.id} href={href} className={className}>
+                {content}
+              </Link>
+            );
+          })}
         </div>
 
         {/* Bottom bar */}

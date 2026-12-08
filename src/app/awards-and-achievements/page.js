@@ -4,8 +4,8 @@ import AwardsHero from "@/components/AwardsHero";
 import KeyHighlights from "@/components/KeyHighlights";
 import AwardTrophies from "@/components/AwardTrophies";
 import Certifications from "@/components/Certifications";
-import Recognitions from "@/components/Recognitions";
-import AwardsGallery from "@/components/AwardsGallery";
+// import Recognitions from "@/components/Recognitions";
+// import AwardsGallery from "@/components/AwardsGallery";
 import Contact from "@/components/Contact";
 
 // The page waits for Strapi on every visit while caching is switched off (CACHE_STRAPI in src/lib/strapi.js).
@@ -26,8 +26,9 @@ export async function generateMetadata() {
 export default async function AwardsAndAchievements() {
   // Both come from the awards in Strapi (GET /api/award-page):
   // - "Our Awards" (AwardTrophies): their pictures; without any, the section is left out
-  // - "Awards Gallery": one card per university ("awardedBy") listing its awards; without any, the built-in cards
-  const { awards, gallery } = await getAwardPage();
+  // - "Awards Gallery" (hidden for now): one card per university ("awardedBy") listing its awards; without any, the
+  //   built-in cards. To show it again, take "gallery" from getAwardPage() too and uncomment it below.
+  const { awards } = await getAwardPage();
 
   return (
     <main>
@@ -35,8 +36,9 @@ export default async function AwardsAndAchievements() {
       <KeyHighlights />
       <AwardTrophies awards={awards} />
       <Certifications />
-      <Recognitions />
-      <AwardsGallery items={gallery} />
+      {/* <Recognitions /> */}
+      {/* Hidden: shows the same awards as "Our Awards" above (both come from the awards in Strapi) */}
+      {/* <AwardsGallery items={gallery} /> */}
       <Contact />
     </main>
   );

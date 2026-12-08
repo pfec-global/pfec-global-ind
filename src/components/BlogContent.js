@@ -44,9 +44,10 @@ const components = {
     />
   ),
   // Markdown images come from the CMS with an unknown size and domain, so a plain <img> is used instead of next/image
-  img: ({ node, alt = "", ...props }) => (
+  // A class written in the CMS (e.g. "scholarship-banner", see contentClasses) is added to these styles, not put in their place
+  img: ({ node, alt = "", className, ...props }) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img alt={alt} loading="lazy" className="mt-6 h-auto max-w-full rounded-xl" {...props} />
+    <img alt={alt} loading="lazy" className={`mt-6 h-auto max-w-full rounded-xl ${className ?? ""}`.trim()} {...props} />
   ),
   // Inline `code`. Inside a code block the <pre> below removes this pill styling again.
   code: ({ node, ...props }) => (
@@ -87,10 +88,11 @@ const components = {
 };
 
 // Classes the CMS content may use (all other classes are removed): the "Book a Free Consultation" button that opens
-// the consultation popup, and the grey band that centres it - styled in globals.css.
+// the consultation popup, the grey band that centres it, and the scholarship banner picture - styled in globals.css.
 const contentClasses = {
   a: ["className", "data-footnote-backref", "open-consultation"],
   div: ["className", "consultation-cta"],
+  img: ["className", "scholarship-banner"],
 };
 
 // What rehype-sanitize keeps: its default (GitHub-style) rules, plus the classes above
@@ -102,6 +104,7 @@ const sanitizeSchema = {
     "*": [...defaultSchema.attributes["*"], "style"],
     a: [...defaultSchema.attributes.a.filter((rule) => rule[0] !== "className"), contentClasses.a],
     div: [...defaultSchema.attributes.div, contentClasses.div],
+    img: [...defaultSchema.attributes.img, contentClasses.img],
   },
 };
 

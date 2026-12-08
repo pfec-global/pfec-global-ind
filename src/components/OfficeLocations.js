@@ -4,7 +4,9 @@
 import { useState } from "react";
 import Image from "next/image";
 import { LuCalendarCheck } from "react-icons/lu";
-import { officeCountries as countries } from "@/data/offices";
+import { officeCountries as countries, officeMapUrl } from "@/data/offices";
+import FlagWheel from "@/components/FlagWheel";
+import * as motion from "motion/react-client";
 
 /* Inline SVG icons */
 
@@ -37,10 +39,6 @@ function PhoneIcon() {
 }
 
 function OfficeCard({ office, buttonText = "Schedule a Virtual Meeting" }) {
-  const mapQuery = encodeURIComponent(
-    `${office.address}, ${office.city}`
-  );
-
   return (
     <article className="flex h-full min-w-0 flex-col rounded-2xl border border-[#dddddd] bg-white p-5 shadow-[0_5px_10px_rgba(0,0,0,0.09)] transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-6">
       <h3 className="text-xl font-bold leading-7 text-[#182B82]">
@@ -61,7 +59,7 @@ function OfficeCard({ office, buttonText = "Schedule a Virtual Meeting" }) {
               {" "}
               (
               <a
-                href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
+                href={officeMapUrl(office)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline decoration-transparent transition hover:text-[#182B82] hover:decoration-current"
@@ -115,44 +113,66 @@ export default function OfficeLocations() {
     >
       <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
 
-        {/* Appointment Instructions */}
-        <div className="px-4 py-8 sm:py-10">
-          <h2 className="text-center text-2xl font-bold leading-tight text-black sm:text-[26px]">
-            Schedule an Appointment
-            <br />
-            with your nearest PFEC Office
-          </h2>
+        {/* Appointment Instructions - the heading and the 3 steps on the left, the turning wheel of country flags
+            around the PFEC logo on the right (laptops); on smaller screens the wheel sits below the steps */}
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-8 sm:py-10 lg:grid-cols-2 lg:gap-16">
+          <div className="text-center lg:text-left">
+            <h2 className="text-2xl font-bold leading-tight text-black sm:text-[26px]">
+              Schedule an Appointment
+              <br />
+              with your nearest PFEC Office
+            </h2>
 
-          <p className="mx-auto mt-6 max-w-5xl text-center text-base leading-7 text-[#7B8491] sm:text-xl">
-            Whether you want to meet us virtually or in-person, we got you
-            covered. Here’s what you need to do:
-          </p>
+            <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-[#7B8491] sm:text-xl lg:mx-0">
+              Whether you want to meet us virtually or in-person, we got you
+              covered. Here’s what you need to do:
+            </p>
 
-          <div className="mx-auto mt-10 grid max-w-6xl grid-cols-1 gap-7 md:grid-cols-3 md:gap-8">
-            {[
-              <>
-                <strong>Step 1:</strong> Select your Nearest PFEC Office
-              </>,
-              <>
-                <strong>Step 2:</strong> Choose the preferred mode, date and
-                time slot
-              </>,
-              <>
-                <strong>Step 3:</strong> Fill the requested details. Your
-                Appointment is scheduled. See you there!
-              </>,
-            ].map((step, index) => (
-              <div key={index} className="flex items-center gap-5">
-                <span
-                  className="h-9 w-4 shrink-0 -skew-x-[20deg] bg-[#17109A]"
-                  aria-hidden="true"
-                />
-                <p className="text-base leading-7 text-black sm:text-lg">
-                  {step}
-                </p>
-              </div>
-            ))}
+            {/* The steps one under another */}
+            <div className="mx-auto mt-8 grid max-w-xl gap-6 text-left lg:mx-0">
+              {[
+                <>
+                  <strong>Step 1:</strong> Select your Nearest PFEC Office
+                </>,
+                <>
+                  <strong>Step 2:</strong> Choose the preferred mode, date and
+                  time slot
+                </>,
+                <>
+                  <strong>Step 3:</strong> Fill the requested details. Your
+                  Appointment is scheduled. See you there!
+                </>,
+              ].map((step, index) => (
+                // The steps come in one after another when scrolled into view: each slides in from the left,
+                // its slanted marker growing first and the text following
+                <motion.div
+                  key={index}
+                  className="flex items-center gap-5"
+                  initial={{ opacity: 0, x: -32 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.6 }}
+                  transition={{ duration: 0.6, delay: 0.2 + index * 0.35, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {/* The skew sits on the inner span: motion writes its own transform on the outer one */}
+                  <motion.span
+                    className="block shrink-0 origin-bottom"
+                    aria-hidden="true"
+                    initial={{ scaleY: 0 }}
+                    whileInView={{ scaleY: 1 }}
+                    viewport={{ once: true, amount: 0.6 }}
+                    transition={{ duration: 0.4, delay: 0.2 + index * 0.35, ease: "easeOut" }}
+                  >
+                    <span className="block h-9 w-4 -skew-x-[20deg] bg-[#17109A]" />
+                  </motion.span>
+                  <p className="text-base leading-7 text-black sm:text-lg">
+                    {step}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
           </div>
+
+          <FlagWheel />
         </div>
 
         {/* Country Offices */}

@@ -6,7 +6,7 @@ import Hero from "@/components/Hero";
 import Services from "@/components/Services";
 import Destinations from "@/components/Destinations";
 import CourseFinder from "@/components/CourseFinder";
-import PopularCourses from "@/components/PopularCourses";
+// import PopularCourses from "@/components/PopularCourses";
 import Steps from "@/components/Steps";
 import Events from "@/components/Events";
 import Achievements from "@/components/Achievements";
@@ -76,7 +76,8 @@ export default async function Home() {
       {destinations && <Destinations {...onlyFromCms(cms.countries ?? {})} items={destinations} />}
       {/* Course pages are turned off for now (see src/app/_courses/page.js): no "Explore All Courses" button.
           When they come back, add moreHref="/courses" again. */}
-      {cms["study-areas"]?.items && <PopularCourses {...onlyFromCms(cms["study-areas"])} />}
+      {/* Hidden for now: "Explore Popular courses chosen by other study abroad aspirants" */}
+      {/* {cms["study-areas"]?.items && <PopularCourses {...onlyFromCms(cms["study-areas"])} />} */}
       <Steps />
       {cms.events?.items && <Events {...onlyFromCms(cms.events)} />}
       <Achievements />
@@ -86,7 +87,8 @@ export default async function Home() {
       {cms.leadership?.leaders && <LeadershipTeam {...onlyFromCms(cms.leadership)} background="bg-[#f9f9f9]" />}
       {cms.awards?.awards && <AwardTrophies {...onlyFromCms(cms.awards)} slider />}
       {/* "Our Professional Certifications, Memberships, and Partnerships" and "Recognitions": animated logos */}
-      <Certifications />
+      {/* With the turning flag wheel beside the cards */}
+      <Certifications wheel />
       {/* Recognitions: hidden on the home page for now */}
       {/* <Recognitions /> */}
       {morePartners?.items && <Partners {...onlyFromCms(morePartners)} />}

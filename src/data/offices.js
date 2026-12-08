@@ -1,15 +1,21 @@
 // Every country with its offices. To add a country, add one more entry here:
 // a tab, its flag and its office cards appear on their own.
 // flag is a round picture in public/images/flags. buttonText (optional) replaces "Schedule a Virtual Meeting".
-// map: true adds a "Get Location on Google Map" link to the office address.
+// map: true adds a "Get Location on Google Map" link to the office address (contact page).
+// mapLink (optional): the office's own Google Maps link (e.g. a "Share" link from Google Maps) - used by every
+// map link of the office instead of a search for its address (see officeMapUrl below).
+// website: the PFEC website of the country, opened by its flag in the footer's flag row ("/" for India: this site).
 // The same list gives the flag row in the footer, in this order, and the India offices also appear in the footer
 // under "PFEC Global Offices in India" - add a branch to India's offices and it shows there too.
 // learnMoreHref (optional) is where that footer card's "Learn More >>" goes (the contact page when not set).
+// socials (optional, India offices in the footer): { facebook, instagram, linkedin, youtube } - the office's own pages.
+// Only the ones with a link get an icon on the footer card; an office without any shows no icons.
 export const officeCountries = [
   {
     id: "india",
     name: "India",
     flag: "/images/flags/india.svg",
+    website: "/",
     offices: [
       {
         city: "Kolkata",
@@ -17,6 +23,10 @@ export const officeCountries = [
         address:
           "Landmark Building (Opp. of Minto Park Bus Stand), 9th Floor, 228A, A.J.C Bose Road, Kolkata - 700020",
         phone: "+91 98 3693 4948",
+        socials: {
+          facebook: "https://www.facebook.com/PFECGlobal.Kolkata/",
+          instagram: "https://www.instagram.com/pfeckolkata/",
+        },
       },
       {
         city: "Ahmedabad",
@@ -24,6 +34,9 @@ export const officeCountries = [
         address:
           "Unit No. 102, First Floor, Mahalaya Building, Nr. President Hotel, Off. C.G Road, Ahmedabad – 380009",
         phone: "+91 79 4090 3800",
+        socials: {
+          facebook: "https://www.facebook.com/PFEC.Ahmedabad/",
+        },
       },
     ],
   },
@@ -31,6 +44,7 @@ export const officeCountries = [
     id: "australia",
     name: "Australia",
     flag: "/images/flags/australia.png",
+    website: "https://pfecglobal.com.au/",
     buttonText: "Book an Appointment",
     offices: [
       {
@@ -80,6 +94,7 @@ export const officeCountries = [
     id: "bangladesh",
     name: "Bangladesh",
     flag: "/images/flags/bangladesh.svg",
+    website: "https://pfecglobal.com.bd/",
     offices: [
       {
         city: "Dhanmondi",
@@ -111,6 +126,7 @@ export const officeCountries = [
     id: "sri-lanka",
     name: "Sri Lanka",
     flag: "/images/flags/sri-lanka.svg",
+    website: "https://pfecglobal.com.lk/",
     offices: [
       {
         city: "Colombo",
@@ -124,6 +140,7 @@ export const officeCountries = [
     id: "indonesia",
     name: "Indonesia",
     flag: "/images/flags/indonesia.svg",
+    website: "https://pfecglobal.id/",
     offices: [
       {
         city: "Jakarta",
@@ -133,3 +150,11 @@ export const officeCountries = [
     ],
   },
 ];
+
+// The Google Maps link of an office: its own mapLink when it has one, otherwise a Google Maps search for its address
+// and city. Used by the contact page cards and the "Show on Map" links of the footer.
+export function officeMapUrl(office) {
+  if (office.mapLink) return office.mapLink;
+  const query = encodeURIComponent(`${office.address}, ${office.city}`);
+  return `https://www.google.com/maps/search/?api=1&query=${query}`;
+}

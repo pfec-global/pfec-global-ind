@@ -4,7 +4,7 @@ import WhoAreWe from "@/components/WhoAreWe";
 import Achievements from "@/components/Achievements";
 import MissionVision from "@/components/MissionVision";
 import Certifications from "@/components/Certifications";
-import Recognitions from "@/components/Recognitions";
+// import Recognitions from "@/components/Recognitions";
 import CoreValues from "@/components/CoreValues";
 
 // SEO tags of the About page (there is no About page in Strapi, so they are set here)
@@ -30,7 +30,7 @@ export default function AboutPage() {
       <WhoAreWe />
       <Achievements />
       <Certifications />
-      <Recognitions />
+      {/* <Recognitions /> */}
       <MissionVision /> 
       <CoreValues />
 

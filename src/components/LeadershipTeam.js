@@ -82,11 +82,14 @@ export default function LeadershipTeam({
         >
           {heading === undefined ? (
             <>
-              <span className="inline-block rounded-sm bg-[#fff1ef] px-2 py-1 text-[11px] font-medium text-[#f15a4a]">
-                Our Leadership Team
-              </span>
+              {/* Small red label - left out on the leadership page, where the breadcrumb above already names the page */}
+              {!breadcrumbs && (
+                <span className="mb-4 inline-block rounded-sm bg-[#fff1ef] px-2 py-1 text-[11px] font-medium text-[#f15a4a]">
+                  Our Leadership Team
+                </span>
+              )}
 
-              <h2 className="mt-4 text-2xl font-bold leading-tight text-[#17318f] sm:text-3xl lg:text-[32px]">
+              <h2 className="text-2xl font-bold leading-tight text-[#17318f] sm:text-3xl lg:text-[32px]">
                 Rich with Experience. Fueled by Passion.
                 <br />
                 Driven by the Dreams of Study Abroad

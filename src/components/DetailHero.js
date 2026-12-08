@@ -160,22 +160,26 @@ export default function DetailHero({
         </div>
 
         {artwork ? (
-          // The picture as uploaded: a finished design with its own frame and shapes, so nothing is drawn around it
-          <motion.div {...fadeUpOnLoad(0.2)} className="mx-auto w-full max-w-2xl lg:max-w-none">
-            {/* On hover the picture lifts, grows a little and a band of light sweeps across it */}
-            <div className="group relative transition duration-500 ease-out hover:-translate-y-1.5 hover:scale-[1.02] motion-reduce:transition-none">
-              <Image
-                src={image}
-                alt={imageAlt}
-                width={imageWidth ?? 1240}
-                height={imageHeight ?? 732}
-                priority
-                sizes="(min-width: 1280px) 620px, (min-width: 1024px) 48vw, (min-width: 672px) 672px, 100vw"
-                className="h-auto w-full"
-              />
-              <ArtworkShine image={image} width={imageWidth ?? 1240} height={imageHeight ?? 732} />
-            </div>
-          </motion.div>
+          // The picture as uploaded: a finished design with its own frame and shapes, so nothing is drawn around it -
+          // only the ribbon line and paper plane just above it, as with the photo below (laptops only)
+          <div className="relative mx-auto w-full max-w-2xl lg:mt-24 lg:max-w-none">
+            <PlaneRibbon className="bottom-full left-[8%] mb-4 hidden w-[55%] lg:block" />
+            <motion.div {...fadeUpOnLoad(0.2)}>
+              {/* On hover the picture lifts, grows a little and a band of light sweeps across it */}
+              <div className="group relative transition duration-500 ease-out hover:-translate-y-1.5 hover:scale-[1.02] motion-reduce:transition-none">
+                <Image
+                  src={image}
+                  alt={imageAlt}
+                  width={imageWidth ?? 1240}
+                  height={imageHeight ?? 732}
+                  priority
+                  sizes="(min-width: 1280px) 620px, (min-width: 1024px) 48vw, (min-width: 672px) 672px, 100vw"
+                  className="h-auto w-full"
+                />
+                <ArtworkShine image={image} width={imageWidth ?? 1240} height={imageHeight ?? 732} />
+              </div>
+            </motion.div>
+          </div>
         ) : (
           // The photo with the ribbon line and paper plane just above it (laptops only, like the service pages)
           <div className="relative mx-auto w-full max-w-xl lg:mt-24">

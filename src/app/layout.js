@@ -6,6 +6,7 @@ import NavbarWithCms from "@/components/NavbarWithCms";
 import Footer from "@/components/Footer";
 import FooterWithCms from "@/components/FooterWithCms";
 import ConsultationModal from "@/components/ConsultationModal";
+import NavigationProgress from "@/components/NavigationProgress";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -52,6 +53,11 @@ export default function RootLayout({ children }) {
           {/* Same as the navbar: shows straight away with the built-in lists, then swaps to the ones from Strapi */}
           <Suspense fallback={<Footer />}>
             <FooterWithCms />
+          </Suspense>
+          {/* Loading bar and spinner at the top of the window while moving to another page.
+              In Suspense because it reads the address's ?query (useSearchParams). */}
+          <Suspense fallback={null}>
+            <NavigationProgress />
           </Suspense>
           {/* Popup with the registration form - opens from any "Book a FREE Consultation" button */}
           <ConsultationModal />

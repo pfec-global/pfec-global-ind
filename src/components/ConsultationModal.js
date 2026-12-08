@@ -9,8 +9,10 @@ import AdmissionForm from "@/components/AdmissionForm";
 // It is added once in the layout and finds those buttons by their text, so the buttons don't need any
 // change - including the ones whose label comes from the CMS. To make any other link open it,
 // give it the class "open-consultation" (also works in HTML written in the CMS) or the attribute data-consultation.
-const isConsultationButton = (el) =>
+// A scholarship banner picture in CMS content (<img class="scholarship-banner">) opens it too when clicked.
+export const isConsultationButton = (el) =>
   el.classList.contains("open-consultation") ||
+  el.classList.contains("scholarship-banner") ||
   el.hasAttribute("data-consultation") ||
   /free consultation/i.test(el.textContent ?? "");
 
@@ -27,7 +29,7 @@ export default function ConsultationModal() {
   useEffect(() => {
     const onClick = (event) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
-      const el = event.target.closest?.("a, button");
+      const el = event.target.closest?.("img.scholarship-banner, a, button");
       if (!el || el.closest("[data-consultation-modal]") || !isConsultationButton(el)) return;
       event.preventDefault();
       event.stopPropagation();

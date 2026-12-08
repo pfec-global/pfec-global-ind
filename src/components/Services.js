@@ -25,37 +25,41 @@ const services = [
 // The service cards on their own - also used on the services page.
 // items (from Strapi) is a list of { title, href, icon: { src, alt } | null }; without it the six built-in services are shown.
 // A Strapi service without a picture borrows the icon and colour of the built-in card in the same position.
-export function ServiceCards({ items }) {
+// large: bigger cards (the services page) - more padding, larger icon and text, wider gaps
+export function ServiceCards({ items, large = false }) {
   const cards = items
     ? items.map((item, i) => ({ ...services[i % services.length], ...item }))
     : services;
+  const iconSize = large ? "h-14 w-14" : "h-9 w-9";
 
   return (
     // Four cards sit two by two, more than four in rows of three
-    <div className={`grid grid-cols-2 gap-3 ${cards.length > 4 ? "md:grid-cols-3" : ""}`}>
+    <div className={`grid grid-cols-2 ${large ? "gap-4 sm:gap-5" : "gap-3"} ${cards.length > 4 ? "md:grid-cols-3" : ""}`}>
       {cards.map((service, i) => (
         <motion.div key={service.title} {...fadeUp(i * 0.08)}>
           <Link
             href={service.href}
-            className="group block h-full rounded-xl border border-black/5 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:border-accent/30 hover:shadow-xl"
+            className={`group block h-full rounded-xl border border-black/5 bg-white shadow-sm transition duration-300 hover:-translate-y-1.5 hover:border-accent/30 hover:shadow-xl ${
+              large ? "p-5 sm:p-7" : "p-4"
+            }`}
           >
             {service.icon ? (
               // A picture uploaded in Strapi fills the whole circle (it brings its own colours)
               <Image
                 src={service.icon.src}
                 alt=""
-                width={36}
-                height={36}
-                className="h-9 w-9 rounded-full object-contain transition-transform duration-300 group-hover:scale-110"
+                width={large ? 56 : 36}
+                height={large ? 56 : 36}
+                className={`${iconSize} rounded-full object-contain transition-transform duration-300 group-hover:scale-110`}
               />
             ) : (
               <span
-                className={`flex h-9 w-9 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110 ${service.color}`}
+                className={`flex ${iconSize} items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110 ${service.color}`}
               >
-                <service.Icon className="h-4 w-4" />
+                <service.Icon className={large ? "h-6 w-6" : "h-4 w-4"} />
               </span>
             )}
-            <p className="mt-3 text-sm">
+            <p className={large ? "mt-4 text-base font-medium sm:text-lg" : "mt-3 text-sm"}>
               <HighlightText text={service.title} />{" "}
               <span className="inline-block text-accent transition-transform duration-300 group-hover:translate-x-1">
                 &gt;

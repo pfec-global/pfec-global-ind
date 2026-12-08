@@ -22,7 +22,7 @@ export default function Factors() {
             width={1400}
             height={765}
             sizes="(min-width: 1024px) 600px, 100vw"
-            className="mx-auto h-auto w-full max-w-xl"
+            className="mx-auto h-auto w-full max-w-xl transition-transform duration-700 ease-out hover:-translate-y-1 hover:scale-105"
           />
         </motion.div>
 

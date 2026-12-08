@@ -50,9 +50,14 @@ export default function AwardTrophies({ awards, heading, subheading, slider = fa
         </motion.div>
 
         {!slider && (
-          <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          // 2 per row on mobile and tablet, 4 on desktop. Every row is centred, so a last row with fewer awards sits in the middle.
+          <div className="mt-10 flex flex-wrap justify-center gap-4 sm:gap-6">
             {awards.map((award, index) => (
-              <motion.figure key={award.id ?? index} {...fadeUp((index % 4) * 0.08)}>
+              <motion.figure
+                key={award.id ?? index}
+                {...fadeUp((index % 4) * 0.08)}
+                className="w-[calc((100%-1rem)/2)] sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/4)]"
+              >
                 {/* The pictures bring their own white card and shadow. On hover the card lifts and a band of light
                     sweeps across it (hoverShine). Every picture gets the same frame (the shape most of them are
                     uploaded at, see frameRatio), so the cards line up even when one is a little narrower or wider */}

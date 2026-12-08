@@ -2,6 +2,7 @@ import Image from "next/image";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
 import HighlightText from "@/components/HighlightText";
+import FlagWheel from "@/components/FlagWheel";
 
 // The certification logos, in groups. Pictures are in public/images/certification.
 // height: how tall the logo is drawn (wide logos are kept lower so they don't look too big).
@@ -81,41 +82,69 @@ export function CertLogo({ logo: { coin, alt, ...logo }, index, className }) {
   );
 }
 
+// wheel (the home page): split in two - the heading and the cards on one half, the turning wheel of country flags
+// around the PFEC logo on the other. Without it, everything is centred (the about and awards pages).
 export default function Certifications({
   heading = "Our Professional Certifications, Memberships, and Partnerships",
   subheading = "Prestigious recognitions that speak volumes about the quality of our service.",
+  wheel = false,
 }) {
   let logoIndex = 0; // counts the logos across the groups, so they pop in one after another
-  return (
-    <section className="bg-[#f4f4f4] py-12 lg:py-16">
-      <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-        <motion.div {...fadeUp()}>
-          <h2 className="text-2xl font-semibold sm:text-3xl"><HighlightText text={heading} /></h2>
-          {subheading && <p className="mt-3 text-sm text-ink/70 sm:text-base">{subheading}</p>}
-        </motion.div>
+  const content = (
+    <>
+      <motion.div {...fadeUp()}>
+        <h2 className="text-2xl font-semibold sm:text-3xl"><HighlightText text={heading} /></h2>
+        {subheading && <p className="mt-3 text-sm text-ink/70 sm:text-base">{subheading}</p>}
+      </motion.div>
 
-        <CertShineStyle />
-        <div className="mt-8 flex flex-wrap items-stretch justify-center gap-5 lg:gap-6">
-          {groups.map((group, g) => (
-            <motion.div
-              key={group.title}
-              {...fadeUp(0.1 + g * 0.12)}
-              className="w-full rounded-2xl bg-white px-6 py-5 shadow-sm ring-1 ring-ink/5 transition-shadow duration-300 hover:shadow-xl sm:w-auto"
-            >
-              <h3 className="text-base font-semibold"><HighlightText text={group.title} /></h3>
-              <div className="mt-4 flex items-center justify-center gap-5">
-                {group.logos.map(({ wide, ...logo }) => (
-                  <CertLogo
-                    key={logo.src}
-                    logo={logo}
-                    index={logoIndex++}
-                    className={wide ? "h-12 sm:h-14" : "h-24 sm:h-28"}
-                  />
-                ))}
-              </div>
-            </motion.div>
-          ))}
-        </div>
+      <CertShineStyle />
+      {/* Beside the wheel: a grid - two cards side by side and the last one across the full width below them.
+          Otherwise: the cards in one centred row. */}
+      <div
+        className={`mt-8 gap-5 lg:gap-6 ${
+          wheel ? "grid sm:grid-cols-2" : "flex flex-wrap items-stretch justify-center"
+        }`}
+      >
+        {groups.map((group, g) => (
+          <motion.div
+            key={group.title}
+            {...fadeUp(0.1 + g * 0.12)}
+            className={`w-full rounded-2xl bg-white px-6 py-5 text-center shadow-sm ring-1 ring-ink/5 transition-shadow duration-300 hover:shadow-xl ${
+              wheel ? (g === groups.length - 1 ? "sm:col-span-2" : "") : "sm:w-auto"
+            }`}
+          >
+            <h3 className="text-base font-semibold"><HighlightText text={group.title} /></h3>
+            <div className="mt-4 flex items-center justify-center gap-5">
+              {group.logos.map(({ wide, ...logo }) => (
+                <CertLogo
+                  key={logo.src}
+                  logo={logo}
+                  index={logoIndex++}
+                  // Next to the wheel the cards share half the width, so the logos are drawn a little smaller
+                  className={wide ? (wheel ? "h-10 sm:h-12" : "h-12 sm:h-14") : wheel ? "h-20 sm:h-24" : "h-24 sm:h-28"}
+                />
+              ))}
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </>
+  );
+
+  if (!wheel) {
+    return (
+      <section className="bg-[#f4f4f4] py-12 lg:py-16">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">{content}</div>
+      </section>
+    );
+  }
+
+  // Heading and cards on the left, the wheel on the right on laptops; on smaller screens the wheel sits below
+  return (
+    <section className="overflow-hidden bg-[#f4f4f4] py-12 lg:py-16">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[3fr_2fr] lg:gap-12 lg:px-8">
+        <div className="text-center lg:text-left">{content}</div>
+        <FlagWheel />
       </div>
     </section>
   );

@@ -21,6 +21,62 @@
   --animate-bob: bob 4s ease-in-out infinite;
   --animate-hop: hop 5s ease-in-out infinite;
   --animate-breathe: breathe 7s ease-in-out infinite;
+  /* Flag wheel (awards page): the ring turns one way, each flag the other way so it stays upright */
+  --animate-wheel: wheel 40s linear infinite;
+  --animate-wheel-reverse: wheel 40s linear infinite reverse;
+
+  @keyframes wheel {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Flag wheel centre: the logo circle glows like a bulb in the PFEC blues while the logo itself glows and gently
+     zooms in and out. Both use the same 3s rhythm, so they brighten and grow together. */
+  --animate-bulb-glow: bulb-glow 3s ease-in-out infinite;
+  --animate-logo-pulse: logo-pulse 3s ease-in-out infinite;
+  /* The same glow in white, for the wheel on a dark (blue) background */
+  --animate-bulb-glow-white: bulb-glow-white 3s ease-in-out infinite;
+
+  @keyframes bulb-glow-white {
+    0%,
+    100% {
+      box-shadow:
+        0 0 16px 4px rgb(255 255 255 / 0.25),
+        0 0 40px 12px rgb(255 255 255 / 0.08);
+    }
+    50% {
+      box-shadow:
+        0 0 40px 16px rgb(255 255 255 / 0.5),
+        0 0 90px 36px rgb(255 255 255 / 0.18);
+    }
+  }
+
+  @keyframes bulb-glow {
+    0%,
+    100% {
+      box-shadow:
+        0 0 14px 2px rgb(21 15 146 / 0.15),
+        0 0 32px 8px rgb(149 139 193 / 0.12);
+    }
+    50% {
+      box-shadow:
+        0 0 36px 12px rgb(21 15 146 / 0.32),
+        0 0 80px 28px rgb(149 139 193 / 0.28);
+    }
+  }
+
+  @keyframes logo-pulse {
+    0%,
+    100% {
+      transform: scale(0.92);
+      filter: drop-shadow(0 0 0 rgb(21 15 146 / 0));
+    }
+    50% {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 8px rgb(21 15 146 / 0.45));
+    }
+  }
 
   @keyframes float {
     0%,
@@ -259,6 +315,24 @@ html:has(.branch-page) {
   font-size: 20px;
   font-weight: 500;
   line-height: 1;
+}
+
+/* Scholarship banner picture in CMS content (country and scholarship pages):
+   <img src="..." alt="..." class="scholarship-banner">
+   Full width of the article, lifting a little on hover. Clicking it opens the consultation form popup
+   (ConsultationModal.js). */
+.scholarship-banner {
+  display: block;
+  width: 100%;
+  margin-inline: auto;
+  cursor: pointer;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.scholarship-banner:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(29, 41, 124, 0.15);
 }
 
 /* Home hero written as HTML in Strapi (heroType "customCode", src/components/HeroCustomCode.js).

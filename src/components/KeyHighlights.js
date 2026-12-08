@@ -1,5 +1,6 @@
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
+import FlagWheel from "@/components/FlagWheel";
 
 const highlights = [
   "Earning a multitude of esteemed awards and honors, PFEC Global stands tall in its years of remarkable operation.",
@@ -10,9 +11,6 @@ const highlights = [
 
   "Let's proudly present a glimpse of the remarkable accolades we've garnered throughout our journey as a devoted higher education and award-winning education agency.",
 ];
-
-// The three slanted bars on the right, darkest first
-const bars = ["bg-[#150f92]", "bg-[#958bc1]", "bg-[#c8cce6]"];
 
 export default function KeyHighlights() {
   return (
@@ -49,16 +47,8 @@ export default function KeyHighlights() {
           </div>
         </div>
 
-        {/* Decorative bars - desktop only */}
-        <motion.div
-          {...fadeUp(0.15)}
-          aria-hidden="true"
-          className="hidden h-64 justify-center gap-[6%] px-[8%] lg:flex"
-        >
-          {bars.map((color) => (
-            <span key={color} className={`h-full w-1/4 -skew-x-[20deg] ${color}`} />
-          ))}
-        </motion.div>
+        {/* PFEC logo with the country flags turning around it (below the text on mobile) */}
+        <FlagWheel />
       </div>
     </section>
   );

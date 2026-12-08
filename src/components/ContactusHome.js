@@ -32,13 +32,12 @@ export default function ContactUs() {
           <div className="relative mx-auto mt-8 w-full max-w-[660px] sm:mt-10 lg:mt-8">
 
 
-            {/* Graduate Image */}
-            <div className="relative z-10 flex h-[260px] items-end justify-center sm:h-[330px] lg:h-[320px]">
+            {/* Graduate Image - on hover it zooms in a little from the bottom and lifts slightly */}
+            <div className="group relative z-10 flex h-[260px] items-end justify-center sm:h-[330px] lg:h-[320px]">
               <img
-                src="/images/contact-graduate.webp
-                "
+                src="/images/contact-graduate.webp"
                 alt="Graduate holding a diploma"
-                className="h-full w-full object-contain object-bottom"
+                className="h-full w-full origin-bottom object-contain object-bottom transition-transform duration-700 ease-out group-hover:-translate-y-1.5 group-hover:scale-105"
               />
             </div>
           </div>

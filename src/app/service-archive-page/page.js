@@ -33,8 +33,8 @@ export default function ServicesPage() {
         subtitle="Explore Various factors that you need to consider before you choose a study destination"
       />
       <section className="bg-[#f9f9f9] px-4 pb-12 pt-4 sm:px-6 lg:pb-16">
-        <div className="mx-auto max-w-4xl">
-          <ServiceCards items={activeServiceCards()} />
+        <div className="mx-auto max-w-5xl">
+          <ServiceCards items={activeServiceCards()} large />
         </div>
       </section>
       {/* Same components as the home page */}
