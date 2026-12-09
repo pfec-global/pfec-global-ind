@@ -15,7 +15,8 @@ export default function FlagWheel({ countries = destinations, dark = false }) {
   return (
     <motion.div
       {...zoomIn(0.15)}
-      className="group relative mx-auto size-72 [--r:116px] sm:size-[22rem] sm:[--r:144px]"
+      // size-64 on very small phones (under 360px), where size-72 is wider than the room it has
+      className="group relative mx-auto size-64 [--r:100px] min-[360px]:size-72 min-[360px]:[--r:116px] sm:size-[22rem] sm:[--r:144px]"
     >
       {/* Orbit line the flags travel on */}
       <span

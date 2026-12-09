@@ -59,7 +59,7 @@ export default function AdmissionForm() {
   const phoneError = errorOf(PHONE);
 
   return (
-    <div className="@container rounded-2xl bg-white p-4 shadow-[0_3px_18px_rgba(0,0,0,0.12)] sm:p-5 md:p-6">
+    <div className="@container w-full min-w-0 rounded-2xl bg-white p-4 shadow-[0_3px_18px_rgba(0,0,0,0.12)] sm:p-5 md:p-6">
       <h2 className="text-balance text-center font-jakarta text-[17px] font-semibold text-ink md:text-[18px]">
         Register with Us to Take the Next Step
       </h2>
@@ -67,7 +67,7 @@ export default function AdmissionForm() {
         Fill in your details and our counsellor will get in touch.
       </p>
 
-      <form {...leadFormProps} onSubmit={onSubmit} noValidate className="grid gap-x-4 gap-y-3 @sm:grid-cols-2">
+      <form {...leadFormProps} onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-x-4 gap-y-3 @sm:grid-cols-2">
         <LeadFormHiddenFields />
 
         {textField(NAME, "Full Name", { placeholder: "Enter your full name", autoComplete: "name" }, "@sm:col-span-2")}

@@ -60,10 +60,15 @@ const components = {
       {...props}
     />
   ),
-  // Tables scroll sideways on small screens instead of squeezing their columns
+  // Tables scroll sideways on small screens instead of squeezing their columns.
+  // A table without <thead> whose first row is ordinary cells (<td>, as tables pasted into the CMS often are):
+  // that first row is its header, so it gets the same pink background and bold text as header cells (th below).
   table: ({ node, ...props }) => (
     <div className="mt-6 overflow-x-auto rounded-lg border border-indigo/15 bg-white">
-      <table className="w-full min-w-[480px] text-left text-[16px] [&_p]:mt-0" {...props} />
+      <table
+        className="w-full min-w-[480px] text-left text-[16px] [&_p]:mt-0 [&>tbody:first-child>tr:first-child>td]:bg-[#FDECEB] [&>tbody:first-child>tr:first-child>td]:font-bold [&>tbody:first-child>tr:first-child>td]:text-ink"
+        {...props}
+      />
     </div>
   ),
   thead: ({ node, ...props }) => <thead className="text-xs font-semibold text-ink" {...props} />,
@@ -114,7 +119,22 @@ const sanitizeSchema = {
 const blockedProperties = /^(position|z-index|inset|top|right|bottom|left|behavior|-moz-binding)$/i;
 const blockedValues = /url\s*\(|expression\s*\(|javascript:|@import|\\/i;
 
-// Plugin for react-markdown: removes the blocked declarations above from every style attribute
+// Grids written in the CMS with a fixed number of columns ("repeat(3, minmax(0,1fr))", "1fr 1fr 1fr") stay that
+// many columns on every screen, so on a phone each card is a sliver. They become grids that fit as many columns as
+// there is room for, each at least 190px wide: 3 cards side by side on desktop, fewer on tablets, one per row on
+// phones. Columns with fixed sizes (e.g. "200px 1fr") are left alone.
+const fixedColumns = /^\s*(?:repeat\(\s*\d+\s*,\s*(?:minmax\(\s*0(?:px)?\s*,\s*1fr\s*\)|1fr)\s*\)|(?:(?:minmax\(\s*0(?:px)?\s*,\s*1fr\s*\)|1fr)\s*){2,})\s*$/i;
+const responsiveColumns = "repeat(auto-fit, minmax(min(100%, 190px), 1fr))";
+
+const makeResponsive = (declaration) => {
+  const [property, ...value] = declaration.split(":");
+  return property.trim().toLowerCase() === "grid-template-columns" && fixedColumns.test(value.join(":"))
+    ? `grid-template-columns:${responsiveColumns}`
+    : declaration;
+};
+
+// Plugin for react-markdown: removes the blocked declarations above from every style attribute,
+// and makes fixed-column grids fit the screen (see makeResponsive)
 const rehypeSafeStyles = () => (tree) => {
   const visit = (node) => {
     if (typeof node.properties?.style === "string") {
@@ -124,6 +144,7 @@ const rehypeSafeStyles = () => (tree) => {
           const [property, ...value] = declaration.split(":");
           return value.length && !blockedProperties.test(property.trim()) && !blockedValues.test(value.join(":"));
         })
+        .map(makeResponsive)
         .join(";");
       if (safe) node.properties.style = safe;
       else delete node.properties.style;

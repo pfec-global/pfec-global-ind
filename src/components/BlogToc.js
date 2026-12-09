@@ -51,7 +51,8 @@ export default function BlogToc({ headings }) {
     <nav
       ref={navRef}
       aria-label="Jump to topic"
-      className="sticky top-[116px] z-30 w-full rounded-xl border border-indigo/15 bg-[#f1f5f8] shadow-lg"
+      // Floats just under the sticky navbar: 64px tall below lg, 80px from lg
+      className="sticky top-[76px] z-30 w-full rounded-xl border border-indigo/15 bg-[#f1f5f8] shadow-lg lg:top-[116px]"
     >
       <button
         type="button"

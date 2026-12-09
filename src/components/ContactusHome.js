@@ -29,11 +29,13 @@ export default function ContactUs() {
           </p>
 
           {/* Illustration */}
-          <div className="relative mx-auto mt-8 w-full max-w-[660px] sm:mt-10 lg:mt-8">
+          <div className="relative mx-auto mt-6 w-full max-w-[660px] sm:mt-10 lg:mt-8">
 
 
-            {/* Graduate Image - on hover it zooms in a little from the bottom and lifts slightly */}
-            <div className="group relative z-10 flex h-[260px] items-end justify-center sm:h-[330px] lg:h-[320px]">
+            {/* Graduate Image - on hover it zooms in a little from the bottom and lifts slightly.
+                On phones the box takes the picture's own shape (1074 x 605), so there is no empty space above it;
+                from sm it has a fixed height. */}
+            <div className="group relative z-10 flex aspect-[1074/605] items-end justify-center sm:aspect-auto sm:h-[330px] lg:h-[320px]">
               <img
                 src="/images/contact-graduate.webp"
                 alt="Graduate holding a diploma"

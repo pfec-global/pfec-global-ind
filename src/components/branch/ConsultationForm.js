@@ -63,7 +63,7 @@ export default function ConsultationForm() {
       {...leadFormProps}
       onSubmit={onSubmit}
       noValidate
-      className="rounded-2xl bg-white p-5 shadow-[0_10px_40px_rgba(0,0,0,0.25)] sm:p-7 xl:rounded-[calc(1.25*var(--bu))] xl:p-[calc(1.75*var(--bu))]"
+      className="w-full min-w-0 rounded-2xl bg-white p-4 shadow-[0_10px_40px_rgba(0,0,0,0.25)] sm:p-7 xl:rounded-[calc(1.25*var(--bu))] xl:p-[calc(1.75*var(--bu))]"
     >
       <LeadFormHiddenFields />
 
@@ -71,7 +71,7 @@ export default function ConsultationForm() {
         Book a Free Consultation with PFEC Global
       </h2>
 
-      <div className="mt-4 grid gap-x-[calc(1.75*var(--bu))] gap-y-3 sm:mt-5 sm:grid-cols-2 sm:gap-y-4 xl:mt-[calc(1.5*var(--bu))] xl:gap-y-[calc(1.1*var(--bu))]">
+      <div className="mt-4 grid grid-cols-1 gap-x-[calc(1.75*var(--bu))] gap-y-3 sm:mt-5 sm:grid-cols-2 sm:gap-y-4 xl:mt-[calc(1.5*var(--bu))] xl:gap-y-[calc(1.1*var(--bu))]">
         {textField(NAME, "Student Name", { placeholder: "Enter Student’s Name", autoComplete: "name" }, "sm:col-span-2")}
         {textField(EMAIL, "Email", { type: "email", placeholder: "you@email.com", autoComplete: "email" })}
 

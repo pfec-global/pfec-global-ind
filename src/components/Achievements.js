@@ -90,8 +90,9 @@ export default function Achievements() {
           </Link>
         </div>
 
-        {/* World map of the offices, with animated pins and labels */}
-        <OfficeMap />
+        {/* World map of the offices, with animated pins and labels. A little narrower on very small phones
+            (under 360px), so the labels of the pins near its right edge (Bangladesh, Indonesia) stay on screen. */}
+        <OfficeMap className="max-[359px]:w-[90%]" />
       </div>
     </section>
   );

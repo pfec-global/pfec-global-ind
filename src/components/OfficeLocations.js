@@ -107,9 +107,11 @@ export default function OfficeLocations() {
   const country = countries.find((item) => item.id === activeCountry);
 
   return (
+    // overflow-x-clip: the turning flag wheel's square frame pokes out at the corners mid-turn; this stops it making
+    // the page scroll sideways on phones (the flags themselves always fit)
     <section
       id="office-locations"
-      className="w-full bg-[#F0F4F7] py-12 sm:py-16 lg:py-20"
+      className="w-full overflow-x-clip bg-[#F0F4F7] py-12 sm:py-16 lg:py-20"
     >
       <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
 
@@ -117,10 +119,10 @@ export default function OfficeLocations() {
             around the PFEC logo on the right (laptops); on smaller screens the wheel sits below the steps */}
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-8 sm:py-10 lg:grid-cols-2 lg:gap-16">
           <div className="text-center lg:text-left">
-            <h2 className="text-2xl font-bold leading-tight text-black sm:text-[26px]">
+            {/* The line break only from sm: on phones the browser balances the lines instead */}
+            <h2 className="text-balance text-2xl font-bold leading-tight text-black sm:text-[26px]">
               Schedule an Appointment
-              <br />
-              with your nearest PFEC Office
+              <br className="hidden sm:block" /> with your nearest PFEC Office
             </h2>
 
             <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-[#7B8491] sm:text-xl lg:mx-0">

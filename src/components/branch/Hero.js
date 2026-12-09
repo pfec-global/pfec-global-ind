@@ -131,7 +131,7 @@ export default function Hero({ branch }) {
           <HatIllustration className="mt-[calc(2.6*var(--bu))] hidden max-w-[calc(26*var(--bu))] lg:block xl:max-w-[calc(41*var(--bu))]" />
         </div>
 
-        <div id="consultation" className="scroll-mt-28">
+        <div id="consultation" className="min-w-0 scroll-mt-28">
           <ConsultationForm />
         </div>
       </div>
