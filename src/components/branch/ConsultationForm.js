@@ -1,64 +1,19 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import {
+  LeadFormHiddenFields,
+  leadFields,
+  leadFormProps,
+  leadSelects,
+  prepareLeadForm,
+} from "@/lib/leadForm";
 
-const destinations = [
-  "Australia",
-  "UK",
-  "USA",
-  "Canada",
-  "Ireland",
-  "New Zealand",
-  "Germany",
-  "Europe",
-  "Dubai",
-  "Malaysia",
-  "Japan",
-  "Singapore",
-];
+// "Book a Free Consultation" form of the branch pages. It sends the answers to the Zoho Forms lead form:
+// fields, options and the Zoho address are in src/lib/leadForm.js (shared with AdmissionForm).
+// On submit the browser posts the form to Zoho, which shows its thank-you page (or the redirect page set in .env).
 
 const countryCodes = ["+91", "+94", "+62", "+977", "+880", "+971", "+1", "+44", "+61"];
-
-// Every dropdown of the form: its field name, label, placeholder and options.
-const selects = {
-  destination: { label: "Preferred destination", placeholder: "Select Country", options: destinations },
-  studyYear: { label: "Preferred Study Year", placeholder: "Pick a Year", options: ["2026", "2027", "2028"] },
-  intake: {
-    label: "Preferred Intake",
-    placeholder: "Select an Intake",
-    options: ["January", "February", "May", "July", "September", "November"],
-  },
-  studyLevel: {
-    label: "Preferred Study Level",
-    placeholder: "Select Study Level",
-    options: ["Foundation", "Diploma", "Undergraduate", "Postgraduate", "PhD"],
-  },
-  testStatus: {
-    label: "English Language Test Status",
-    placeholder: "Select Test Status",
-    options: ["Already taken (IELTS / PTE / TOEFL)", "Test booked", "Not taken yet", "Not required"],
-  },
-  education: {
-    label: "Current Highest Education",
-    placeholder: "Your last/current degree",
-    options: ["12th / Higher Secondary", "Diploma", "Bachelor's Degree", "Master's Degree", "PhD"],
-  },
-  budget: {
-    label: "Your Education Budget",
-    placeholder: "Choose your Budget Range",
-    options: ["Below ₹15 Lakh", "₹15 – 25 Lakh", "₹25 – 40 Lakh", "Above ₹40 Lakh"],
-  },
-  score: {
-    label: "Latest Education Score",
-    placeholder: "Your Last Score",
-    options: ["Below 50%", "50 – 60%", "60 – 70%", "70 – 80%", "Above 80%"],
-  },
-  fundSource: {
-    label: "Source of Education Fund",
-    placeholder: "Pick your Fund Source",
-    options: ["Self / Family Funded", "Education Loan", "Scholarship", "Sponsor"],
-  },
-};
 
 const labelClass = "mb-2 block text-xs font-semibold text-neutral-900 xl:text-[length:calc(0.85*var(--bu))]";
 const fieldClass =
@@ -79,9 +34,9 @@ const chevron = (
   </svg>
 );
 
-function Select({ name, className = "" }) {
+function Select({ field, className = "" }) {
   const id = useId();
-  const { label, placeholder, options } = selects[name];
+  const { name, label, placeholder, options } = leadSelects[field];
   return (
     <div className={className}>
       <label htmlFor={id} className={labelClass}>
@@ -113,17 +68,40 @@ function Select({ name, className = "" }) {
 
 export default function ConsultationForm() {
   const id = useId();
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  // Country code and number have no name (only the Zoho fields are sent): they are read from here
+  const countryCode = useRef(null);
+  const phone = useRef(null);
 
-  // TODO: send the answers to the CRM. Until then the form only checks that every field is filled.
+  // Coming back with the browser's Back button after sending can show the page as it was left ("Sending...")
+  useEffect(() => {
+    const reset = () => setSending(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
+  // The browser has already checked that every field is filled (required). Not prevented: the browser then
+  // posts the form to Zoho, with the mobile number sent as one field, country code in front.
   const onSubmit = (event) => {
-    event.preventDefault();
+    const form = event.currentTarget;
+    const mobile = `${countryCode.current.value}${phone.current.value.replace(/\D/g, "")}`;
+    if (sending || !prepareLeadForm(form, { mobile })) {
+      event.preventDefault();
+      if (!sending) setFailed(true);
+      return;
+    }
+    setSending(true);
   };
 
   return (
     <form
+      {...leadFormProps}
       onSubmit={onSubmit}
       className="rounded-2xl bg-white p-5 shadow-[0_10px_40px_rgba(0,0,0,0.25)] sm:p-7 xl:rounded-[calc(1.25*var(--bu))] xl:p-[calc(1.75*var(--bu))]"
     >
+      <LeadFormHiddenFields />
+
       <h2 className="text-lg font-bold text-accent sm:text-xl xl:text-[length:calc(1.35*var(--bu))]">
         Book a Free Consultation with PFEC Global
       </h2>
@@ -135,8 +113,9 @@ export default function ConsultationForm() {
           </label>
           <input
             id={`${id}-name`}
-            name="name"
+            name={leadFields.name}
             required
+            maxLength={255}
             autoComplete="name"
             placeholder="Enter Student’s Name"
             className={fieldClass}
@@ -149,9 +128,10 @@ export default function ConsultationForm() {
           </label>
           <input
             id={`${id}-email`}
-            name="email"
+            name={leadFields.email}
             type="email"
             required
+            maxLength={255}
             autoComplete="email"
             placeholder="you@email.com"
             className={fieldClass}
@@ -166,7 +146,7 @@ export default function ConsultationForm() {
             <div className="relative">
               <select
                 id={`${id}-code`}
-                name="countryCode"
+                ref={countryCode}
                 defaultValue="+91"
                 className={`${fieldClass} cursor-pointer appearance-none pr-9`}
               >
@@ -183,9 +163,11 @@ export default function ConsultationForm() {
             </label>
             <input
               id={`${id}-phone`}
-              name="phone"
+              ref={phone}
               type="tel"
               required
+              pattern="[0-9 ]{7,15}"
+              title="Mobile number: 7 to 15 digits"
               autoComplete="tel-national"
               placeholder="98xxx xxxxx"
               className={fieldClass}
@@ -193,21 +175,34 @@ export default function ConsultationForm() {
           </div>
         </div>
 
-        <Select name="destination" />
-        <Select name="studyYear" />
-        <Select name="intake" />
-        <Select name="studyLevel" />
-        <Select name="testStatus" />
-        <Select name="education" />
-        <Select name="budget" />
-        <Select name="score" />
-        <Select name="fundSource" className="sm:col-span-2" />
+        {/* Same order as the Zoho form */}
+        <Select field="office" />
+        <Select field="studyYear" />
+        <Select field="destination" />
+        <Select field="studyLevel" />
+        <Select field="testStatus" />
+        <Select field="intake" />
+        <Select field="funding" />
+        <Select field="qualification" />
+        <div>
+          <label htmlFor={`${id}-score`} className={labelClass}>
+            Latest Education Score
+          </label>
+          <input
+            id={`${id}-score`}
+            name={leadFields.score}
+            required
+            maxLength={255}
+            placeholder="e.g. 75% or 8.2 CGPA"
+            className={fieldClass}
+          />
+        </div>
+        <Select field="budget" />
       </div>
 
       <label className="mt-5 flex cursor-pointer items-center gap-3 text-xs text-neutral-700 xl:text-[length:calc(0.8*var(--bu))]">
         <input
           type="checkbox"
-          name="agree"
           required
           className="h-5 w-5 shrink-0 cursor-pointer rounded accent-accent"
         />
@@ -223,11 +218,18 @@ export default function ConsultationForm() {
         </span>
       </label>
 
+      {failed && (
+        <p className="mt-4 text-center text-xs text-red-500">
+          Sorry, the form can&apos;t be sent right now. Please try again later.
+        </p>
+      )}
+
       <button
         type="submit"
-        className="mt-5 h-12 w-full cursor-pointer rounded-full bg-accent font-bold text-white transition-opacity hover:opacity-90 xl:h-[calc(3.5*var(--bu))] xl:text-[length:calc(1.05*var(--bu))]"
+        disabled={sending}
+        className="mt-5 h-12 w-full cursor-pointer rounded-full bg-accent font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70 xl:h-[calc(3.5*var(--bu))] xl:text-[length:calc(1.05*var(--bu))]"
       >
-        Book Appointment
+        {sending ? "Sending..." : "Book Appointment"}
       </button>
     </form>
   );

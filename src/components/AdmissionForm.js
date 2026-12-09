@@ -1,63 +1,40 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  LeadFormHiddenFields,
+  leadFields,
+  leadFormProps,
+  leadSelects,
+  prepareLeadForm,
+} from "@/lib/leadForm";
 
-// "Preferred Study Destination" choices. They are the countries of the "Destination" menu, loaded from
-// /api/destinations (src/app/api/destinations/route.js) when the form opens; this built-in list shows
-// until they arrive, and stays if Strapi sends none. "Help me decide" is always added at the end.
-const builtInDestinations = [
-  "Australia", "UK", "Canada", "USA", "Ireland",
-  "New Zealand", "Germany", "Dubai", "Malaysia",
-];
-const HELP_ME_DECIDE = "Help me decide";
+// Registration form of the contact and service pages and of the "Book a FREE Consultation" popup.
+// It sends the answers to the Zoho Forms lead form: fields, options and the Zoho address are in src/lib/leadForm.js.
+// On submit the browser posts the form to Zoho, which shows its thank-you page (or the redirect page set in .env).
 
-const offices = [
-  "Chennai", "Bangalore", "Hyderabad", "Mumbai",
-  "Delhi", "Pune", "Kochi",
-];
+const { name: NAME, email: EMAIL, score: SCORE } = leadFields;
+const selects = Object.values(leadSelects);
 
-const englishTestStatuses = [
-  "I have the score available",
-  "My exams are scheduled or waiting for result",
-  "I have not appeared for any exams",
-  "I am planning to reappear soon",
-];
-
-const fundingOptions = [
-  "I have my own funds",
-  "I am looking for Education Loans",
-  "I am looking for Scholarships",
-  "My parents will fund my studies",
-  "My siblings will fund my studies",
-  "I don't have source of funds",
-];
+const emptyForm = {
+  [NAME]: "",
+  [EMAIL]: "",
+  phone: "", // sent as the Zoho mobile field, with +91 in front
+  [SCORE]: "",
+  ...Object.fromEntries(selects.map(({ name }) => [name, ""])),
+  agree: true,
+};
 
 export default function AdmissionForm() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    office: "",
-    destination: "",
-    englishTest: "",
-    funding: "",
-    agree: true,
-  });
-
+  const [formData, setFormData] = useState(emptyForm);
   const [errors, setErrors] = useState({});
-  const [destinations, setDestinations] = useState(builtInDestinations);
+  const [sending, setSending] = useState(false);
 
+  // Coming back with the browser's Back button after sending can show the page as it was left ("Sending...")
   useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/destinations/", { signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => {
-        if (data?.countries?.length) setDestinations(data.countries);
-      })
-      // Offline, aborted or an error: keep the built-in list
-      .catch(() => {});
-    return () => controller.abort();
+    const reset = () => setSending(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
   }, []);
 
   const handleChange = (e) => {
@@ -83,13 +60,13 @@ export default function AdmissionForm() {
   const validate = () => {
     const newErrors = {};
 
-    if (!formData.name.trim())
-      newErrors.name = "Full name is required";
+    if (!formData[NAME].trim())
+      newErrors[NAME] = "Full name is required";
 
-    if (!formData.email.trim()) {
-      newErrors.email = "Email is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = "Please enter a valid email";
+    if (!formData[EMAIL].trim()) {
+      newErrors[EMAIL] = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData[EMAIL])) {
+      newErrors[EMAIL] = "Please enter a valid email";
     }
 
     if (!formData.phone.trim())
@@ -97,17 +74,12 @@ export default function AdmissionForm() {
     else if (formData.phone.length < 7)
       newErrors.phone = "Please enter a valid mobile number";
 
-    if (!formData.office)
-      newErrors.office = "Please select an office";
+    selects.forEach(({ name }) => {
+      if (!formData[name]) newErrors[name] = "Please select an option";
+    });
 
-    if (!formData.destination)
-      newErrors.destination = "Please select a destination";
-
-    if (!formData.englishTest)
-      newErrors.englishTest = "Please select an option";
-
-    if (!formData.funding)
-      newErrors.funding = "Please select an option";
+    if (!formData[SCORE].trim())
+      newErrors[SCORE] = "Latest education score is required";
 
     if (!formData.agree)
       newErrors.agree = "Please accept the privacy policy";
@@ -116,14 +88,20 @@ export default function AdmissionForm() {
     return Object.keys(newErrors).length === 0;
   };
 
+  // Not prevented when everything is valid: the browser then posts the form to Zoho
   const handleSubmit = (e) => {
-    e.preventDefault();
+    if (sending || !validate()) {
+      e.preventDefault();
+      return;
+    }
 
-    if (!validate()) return;
+    if (!prepareLeadForm(e.currentTarget, { mobile: `+91${formData.phone}` })) {
+      e.preventDefault();
+      setErrors({ form: "Sorry, the form can't be sent right now. Please try again later." });
+      return;
+    }
 
-    console.log("Admission Support Form:", formData);
-
-    // Connect your API or Zoho Forms here.
+    setSending(true);
   };
 
   const inputClass = (name) =>
@@ -131,15 +109,16 @@ export default function AdmissionForm() {
       errors[name] ? "border-red-500" : "border-[#ef4d39]"
     }`;
 
-  const selectField = (name, placeholder, options) => (
-    <div>
+  const selectField = ({ name, label, options }) => (
+    <div key={name}>
       <select
         name={name}
         value={formData[name]}
         onChange={handleChange}
+        aria-label={label}
         className={`${inputClass(name)} h-11 appearance-none`}
       >
-        <option value="">{placeholder}</option>
+        <option value="">{label}</option>
         {options.map((option) => (
           <option key={option} value={option}>
             {option}
@@ -159,28 +138,34 @@ export default function AdmissionForm() {
         Register with Us to Take the Next Step
       </h2>
 
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form {...leadFormProps} onSubmit={handleSubmit} noValidate className="space-y-3">
+        <LeadFormHiddenFields />
+
         <div>
           <input
-            name="name"
-            value={formData.name}
+            name={NAME}
+            value={formData[NAME]}
             onChange={handleChange}
             placeholder="Full Name"
-            className={inputClass("name")}
+            autoComplete="name"
+            maxLength={255}
+            className={inputClass(NAME)}
           />
-          {errors.name && <p className="text-xs text-red-500">{errors.name}</p>}
+          {errors[NAME] && <p className="text-xs text-red-500">{errors[NAME]}</p>}
         </div>
 
         <div>
           <input
             type="email"
-            name="email"
-            value={formData.email}
+            name={EMAIL}
+            value={formData[EMAIL]}
             onChange={handleChange}
             placeholder="Email"
-            className={inputClass("email")}
+            autoComplete="email"
+            maxLength={255}
+            className={inputClass(EMAIL)}
           />
-          {errors.email && <p className="text-xs text-red-500">{errors.email}</p>}
+          {errors[EMAIL] && <p className="text-xs text-red-500">{errors[EMAIL]}</p>}
         </div>
 
         <div>
@@ -191,35 +176,53 @@ export default function AdmissionForm() {
               aria-label="Country code"
               className="h-10 w-[64px] rounded-xl border border-[#ef4d39] text-center"
             />
+            {/* No name: the number goes to Zoho through the hidden mobile field, with +91 in front */}
             <input
               type="tel"
-              name="phone"
               value={formData.phone}
               onChange={handlePhoneChange}
               placeholder="Mobile Number"
+              aria-label="Mobile Number"
               inputMode="numeric"
+              autoComplete="tel-national"
               className={inputClass("phone")}
             />
           </div>
           {errors.phone && <p className="text-xs text-red-500">{errors.phone}</p>}
         </div>
 
-        {selectField("office", "Your Nearest PFEC Office", offices)}
-        {selectField("destination", "Your Preferred Study Destination", [...destinations, HELP_ME_DECIDE])}
-        {selectField("englishTest", "English Language Test Status", englishTestStatuses)}
-        {selectField("funding", "How Do You Plan To Fund Your Studies", fundingOptions)}
+        {/* Same order as the Zoho form: the score comes just before the budget */}
+        {selects.slice(0, -1).map(selectField)}
+
+        <div>
+          <input
+            name={SCORE}
+            value={formData[SCORE]}
+            onChange={handleChange}
+            placeholder="Latest Education Score (e.g. 75% or 8.2 CGPA)"
+            maxLength={255}
+            className={inputClass(SCORE)}
+          />
+          {errors[SCORE] && <p className="text-xs text-red-500">{errors[SCORE]}</p>}
+        </div>
+
+        {selectField(leadSelects.budget)}
 
         <div className="flex items-start gap-3 pt-2">
+          {/* No name: only the Zoho fields are sent */}
           <input
             type="checkbox"
-            name="agree"
             checked={formData.agree}
-            onChange={handleChange}
+            onChange={(e) => {
+              setFormData((prev) => ({ ...prev, agree: e.target.checked }));
+              setErrors((prev) => ({ ...prev, agree: "" }));
+            }}
+            aria-label="I agree to the Privacy Policy"
             className="mt-1 h-4 w-4 accent-[#1976d2]"
           />
 
           <p className="font-jakarta text-[12px] leading-[1.45] text-[#ef4d39]">
-            I agree to PFEC's{" "}
+            I agree to PFEC&apos;s{" "}
             <a href="/privacy-policy" className="underline">
               Privacy Policy
             </a>{" "}
@@ -229,13 +232,15 @@ export default function AdmissionForm() {
         </div>
 
         {errors.agree && <p className="text-xs text-red-500">{errors.agree}</p>}
+        {errors.form && <p className="text-center text-xs text-red-500">{errors.form}</p>}
 
         <div className="flex justify-center pt-2">
           <button
             type="submit"
-            className="rounded-full bg-[#ef4d39] px-7 py-2 font-jakarta text-[18px] font-bold text-white transition hover:bg-[#d93f2d]"
+            disabled={sending}
+            className="rounded-full bg-[#ef4d39] px-7 py-2 font-jakarta text-[18px] font-bold text-white transition hover:bg-[#d93f2d] disabled:opacity-70"
           >
-            Submit
+            {sending ? "Sending..." : "Submit"}
           </button>
         </div>
       </form>
