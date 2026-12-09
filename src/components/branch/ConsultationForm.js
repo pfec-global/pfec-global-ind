@@ -1,103 +1,67 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import {
-  LeadFormHiddenFields,
-  leadFields,
-  leadFormProps,
-  leadSelects,
-  prepareLeadForm,
-} from "@/lib/leadForm";
+import { LeadFormHiddenFields, leadFields, leadFormProps, leadSelects } from "@/lib/leadForm";
+import useLeadForm, { AGREE, PHONE } from "@/hooks/useLeadForm";
+import { ErrorText, IndiaPrefix, LeadSelect } from "@/components/LeadFormParts";
 
 // "Book a Free Consultation" form of the branch pages. It sends the answers to the Zoho Forms lead form:
-// fields, options and the Zoho address are in src/lib/leadForm.js (shared with AdmissionForm).
-// On submit the browser posts the form to Zoho, which shows its thank-you page (or the redirect page set in .env).
+// fields and options are in src/lib/leadForm.js, the checks and sending in src/hooks/useLeadForm.js
+// (shared with AdmissionForm). On submit the browser posts the form to Zoho.
 
-const countryCodes = ["+91", "+94", "+62", "+977", "+880", "+971", "+1", "+44", "+61"];
+const { name: NAME, email: EMAIL, score: SCORE } = leadFields;
 
 const labelClass = "mb-2 block text-xs font-semibold text-neutral-900 xl:text-[length:calc(0.85*var(--bu))]";
-const fieldClass =
-  "h-11 w-full rounded-lg border border-[#cfd3ee] bg-white px-3.5 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-brand focus:ring-2 focus:ring-brand/15 xl:h-[calc(2.95*var(--bu))] xl:text-[length:calc(0.95*var(--bu))]";
+const sizeClass = "h-11 text-sm xl:h-[calc(2.95*var(--bu))] xl:text-[length:calc(0.95*var(--bu))]";
+const okBorder = "border-[#cfd3ee] hover:border-[#aab0dc]";
+const badBorder = "border-red-500 bg-red-50/40";
+const fieldClass = (error) =>
+  `${sizeClass} w-full rounded-lg border bg-white px-3.5 text-neutral-900 outline-none transition duration-200 placeholder:text-neutral-400 focus:ring-4 ${
+    error ? `${badBorder} focus:border-red-500 focus:ring-red-500/15` : `${okBorder} focus:border-brand focus:ring-brand/15`
+  }`;
 
-const chevron = (
-  <svg
-    viewBox="0 0 24 24"
-    className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-700"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M6 9l6 6 6-6" />
-  </svg>
-);
-
-function Select({ field, className = "" }) {
-  const id = useId();
-  const { name, label, placeholder, options } = leadSelects[field];
+// Label, the field itself (children) and its error underneath
+function Field({ id, label, error, className = "", children }) {
   return (
     <div className={className}>
       <label htmlFor={id} className={labelClass}>
-        {label}
+        {label} <span className="text-accent">*</span>
       </label>
-      <div className="relative">
-        {/* The grey placeholder turns dark once a real option is picked */}
-        <select
-          id={id}
-          name={name}
-          required
-          defaultValue=""
-          className={`${fieldClass} cursor-pointer appearance-none truncate pr-9 invalid:text-neutral-400`}
-        >
-          <option value="" disabled>
-            {placeholder}
-          </option>
-          {options.map((option) => (
-            <option key={option} className="text-neutral-900">
-              {option}
-            </option>
-          ))}
-        </select>
-        {chevron}
-      </div>
+      {children}
+      <ErrorText id={`${id}-error`}>{error}</ErrorText>
     </div>
   );
 }
 
 export default function ConsultationForm() {
-  const id = useId();
-  const [sending, setSending] = useState(false);
-  const [failed, setFailed] = useState(false);
-  // Country code and number have no name (only the Zoho fields are sent): they are read from here
-  const countryCode = useRef(null);
-  const phone = useRef(null);
+  const { idOf, errorOf, bind, bindCheckbox, onSubmit, sending, sendError } = useLeadForm();
 
-  // Coming back with the browser's Back button after sending can show the page as it was left ("Sending...")
-  useEffect(() => {
-    const reset = () => setSending(false);
-    window.addEventListener("pageshow", reset);
-    return () => window.removeEventListener("pageshow", reset);
-  }, []);
+  const textField = (key, label, props, className) => (
+    <Field id={idOf(key)} label={label} error={errorOf(key)} className={className}>
+      <input name={key} {...bind(key)} maxLength={255} className={fieldClass(errorOf(key))} {...props} />
+    </Field>
+  );
 
-  // The browser has already checked that every field is filled (required). Not prevented: the browser then
-  // posts the form to Zoho, with the mobile number sent as one field, country code in front.
-  const onSubmit = (event) => {
-    const form = event.currentTarget;
-    const mobile = `${countryCode.current.value}${phone.current.value.replace(/\D/g, "")}`;
-    if (sending || !prepareLeadForm(form, { mobile })) {
-      event.preventDefault();
-      if (!sending) setFailed(true);
-      return;
-    }
-    setSending(true);
-  };
+  const selectField = ({ name, label, placeholder, options }) => (
+    <Field key={name} id={idOf(name)} label={label} error={errorOf(name)}>
+      <LeadSelect
+        name={name}
+        field={bind(name)}
+        placeholder={placeholder}
+        options={options}
+        className={fieldClass(errorOf(name))}
+        optionClassName="text-sm xl:text-[length:calc(0.95*var(--bu))]"
+        tone="brand"
+      />
+    </Field>
+  );
+
+  const phoneError = errorOf(PHONE);
 
   return (
     <form
       {...leadFormProps}
       onSubmit={onSubmit}
+      noValidate
       className="rounded-2xl bg-white p-5 shadow-[0_10px_40px_rgba(0,0,0,0.25)] sm:p-7 xl:rounded-[calc(1.25*var(--bu))] xl:p-[calc(1.75*var(--bu))]"
     >
       <LeadFormHiddenFields />
@@ -107,105 +71,40 @@ export default function ConsultationForm() {
       </h2>
 
       <div className="mt-5 grid gap-x-[calc(1.75*var(--bu))] gap-y-4 sm:grid-cols-2 xl:mt-[calc(1.5*var(--bu))] xl:gap-y-[calc(1.1*var(--bu))]">
-        <div className="sm:col-span-2">
-          <label htmlFor={`${id}-name`} className={labelClass}>
-            Student Name
-          </label>
-          <input
-            id={`${id}-name`}
-            name={leadFields.name}
-            required
-            maxLength={255}
-            autoComplete="name"
-            placeholder="Enter Student’s Name"
-            className={fieldClass}
-          />
-        </div>
+        {textField(NAME, "Student Name", { placeholder: "Enter Student’s Name", autoComplete: "name" }, "sm:col-span-2")}
+        {textField(EMAIL, "Email", { type: "email", placeholder: "you@email.com", autoComplete: "email" })}
 
-        <div className="sm:col-span-2">
-          <label htmlFor={`${id}-email`} className={labelClass}>
-            Email
-          </label>
-          <input
-            id={`${id}-email`}
-            name={leadFields.email}
-            type="email"
-            required
-            maxLength={255}
-            autoComplete="email"
-            placeholder="you@email.com"
-            className={fieldClass}
-          />
-        </div>
-
-        <div className="flex gap-3 sm:col-span-2">
-          <div className="w-[calc(6.5*var(--bu))] shrink-0 xl:w-[calc(8.4*var(--bu))]">
-            <label htmlFor={`${id}-code`} className={labelClass}>
-              Country Code
-            </label>
-            <div className="relative">
-              <select
-                id={`${id}-code`}
-                ref={countryCode}
-                defaultValue="+91"
-                className={`${fieldClass} cursor-pointer appearance-none pr-9`}
-              >
-                {countryCodes.map((code) => (
-                  <option key={code}>{code}</option>
-                ))}
-              </select>
-              {chevron}
-            </div>
-          </div>
-          <div className="min-w-0 flex-1">
-            <label htmlFor={`${id}-phone`} className={labelClass}>
-              Phone Number
-            </label>
+        <Field id={idOf(PHONE)} label="Mobile Number" error={phoneError}>
+          {/* +91 and the number look like one field. The number has no name: it goes to Zoho through the
+              hidden mobile field, with +91 in front. */}
+          <div
+            className={`${sizeClass} flex overflow-hidden rounded-lg border bg-white transition duration-200 focus-within:ring-4 ${
+              phoneError
+                ? `${badBorder} focus-within:ring-red-500/15`
+                : `${okBorder} focus-within:border-brand focus-within:ring-brand/15`
+            }`}
+          >
+            <IndiaPrefix />
             <input
-              id={`${id}-phone`}
-              ref={phone}
               type="tel"
-              required
-              pattern="[0-9 ]{7,15}"
-              title="Mobile number: 7 to 15 digits"
+              {...bind(PHONE)}
+              placeholder="98765 43210"
+              inputMode="numeric"
               autoComplete="tel-national"
-              placeholder="98xxx xxxxx"
-              className={fieldClass}
+              className="min-w-0 flex-1 bg-transparent px-3 tracking-wide text-neutral-900 outline-none placeholder:tracking-normal placeholder:text-neutral-400"
             />
           </div>
-        </div>
+        </Field>
 
-        {/* Same order as the Zoho form */}
-        <Select field="office" />
-        <Select field="studyYear" />
-        <Select field="destination" />
-        <Select field="studyLevel" />
-        <Select field="testStatus" />
-        <Select field="intake" />
-        <Select field="funding" />
-        <Select field="qualification" />
-        <div>
-          <label htmlFor={`${id}-score`} className={labelClass}>
-            Latest Education Score
-          </label>
-          <input
-            id={`${id}-score`}
-            name={leadFields.score}
-            required
-            maxLength={255}
-            placeholder="e.g. 75% or 8.2 CGPA"
-            className={fieldClass}
-          />
-        </div>
-        <Select field="budget" />
+        {/* Same order as the Zoho form: the score comes just before the budget */}
+        {Object.values(leadSelects).slice(0, -1).map(selectField)}
+        {textField(SCORE, "Latest Education Score", { placeholder: "e.g. 75% or 8.2 CGPA" })}
+        {selectField(leadSelects.budget)}
       </div>
 
       <label className="mt-5 flex cursor-pointer items-center gap-3 text-xs text-neutral-700 xl:text-[length:calc(0.8*var(--bu))]">
-        <input
-          type="checkbox"
-          required
-          className="h-5 w-5 shrink-0 cursor-pointer rounded accent-accent"
-        />
+        {/* No name: only the Zoho fields are sent */}
+        <input {...bindCheckbox(AGREE)} className="h-5 w-5 shrink-0 cursor-pointer rounded accent-accent" />
         <span>
           I agree to the{" "}
           <a href="/privacy-policy/" target="_blank" className="text-brand underline">
@@ -217,18 +116,22 @@ export default function ConsultationForm() {
           </a>
         </span>
       </label>
+      <ErrorText id={`${idOf(AGREE)}-error`}>{errorOf(AGREE)}</ErrorText>
 
-      {failed && (
-        <p className="mt-4 text-center text-xs text-red-500">
-          Sorry, the form can&apos;t be sent right now. Please try again later.
+      {sendError && (
+        <p role="alert" className="mt-4 text-center text-xs text-red-600">
+          {sendError}
         </p>
       )}
 
       <button
         type="submit"
         disabled={sending}
-        className="mt-5 h-12 w-full cursor-pointer rounded-full bg-accent font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70 xl:h-[calc(3.5*var(--bu))] xl:text-[length:calc(1.05*var(--bu))]"
+        className="mt-5 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-accent font-bold text-white transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-accent/30 disabled:cursor-wait disabled:opacity-70 xl:h-[calc(3.5*var(--bu))] xl:text-[length:calc(1.05*var(--bu))]"
       >
+        {sending && (
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
+        )}
         {sending ? "Sending..." : "Book Appointment"}
       </button>
     </form>

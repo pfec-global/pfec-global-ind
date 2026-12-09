@@ -1,245 +1,133 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-  LeadFormHiddenFields,
-  leadFields,
-  leadFormProps,
-  leadSelects,
-  prepareLeadForm,
-} from "@/lib/leadForm";
+import { LeadFormHiddenFields, leadFields, leadFormProps, leadSelects } from "@/lib/leadForm";
+import useLeadForm, { AGREE, PHONE } from "@/hooks/useLeadForm";
+import { ErrorText, IndiaPrefix, LeadSelect } from "@/components/LeadFormParts";
 
 // Registration form of the contact and service pages and of the "Book a FREE Consultation" popup.
-// It sends the answers to the Zoho Forms lead form: fields, options and the Zoho address are in src/lib/leadForm.js.
-// On submit the browser posts the form to Zoho, which shows its thank-you page (or the redirect page set in .env).
+// It sends the answers to the Zoho Forms lead form: fields and options are in src/lib/leadForm.js, the checks
+// and sending in src/hooks/useLeadForm.js (shared with the branch pages' ConsultationForm).
+// Two columns when the form is wide enough (container query), one in the popup and narrow sidebars.
 
 const { name: NAME, email: EMAIL, score: SCORE } = leadFields;
-const selects = Object.values(leadSelects);
 
-const emptyForm = {
-  [NAME]: "",
-  [EMAIL]: "",
-  phone: "", // sent as the Zoho mobile field, with +91 in front
-  [SCORE]: "",
-  ...Object.fromEntries(selects.map(({ name }) => [name, ""])),
-  agree: true,
-};
+const baseField =
+  "h-11 w-full rounded-lg border bg-white px-3.5 text-[14px] text-ink outline-none transition duration-200 placeholder:text-neutral-400";
+const okBorder = "border-neutral-300 hover:border-neutral-400";
+const badBorder = "border-red-500 bg-red-50/40";
+const fieldClass = (error) =>
+  `${baseField} focus:ring-4 ${
+    error ? `${badBorder} focus:border-red-500 focus:ring-red-500/15` : `${okBorder} focus:border-accent focus:ring-accent/15`
+  }`;
 
-export default function AdmissionForm() {
-  const [formData, setFormData] = useState(emptyForm);
-  const [errors, setErrors] = useState({});
-  const [sending, setSending] = useState(false);
-
-  // Coming back with the browser's Back button after sending can show the page as it was left ("Sending...")
-  useEffect(() => {
-    const reset = () => setSending(false);
-    window.addEventListener("pageshow", reset);
-    return () => window.removeEventListener("pageshow", reset);
-  }, []);
-
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === "checkbox" ? checked : value,
-    }));
-
-    setErrors((prev) => ({ ...prev, [name]: "" }));
-  };
-
-  const handlePhoneChange = (e) => {
-    setFormData((prev) => ({
-      ...prev,
-      phone: e.target.value.replace(/\D/g, "").slice(0, 15),
-    }));
-
-    setErrors((prev) => ({ ...prev, phone: "" }));
-  };
-
-  const validate = () => {
-    const newErrors = {};
-
-    if (!formData[NAME].trim())
-      newErrors[NAME] = "Full name is required";
-
-    if (!formData[EMAIL].trim()) {
-      newErrors[EMAIL] = "Email is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData[EMAIL])) {
-      newErrors[EMAIL] = "Please enter a valid email";
-    }
-
-    if (!formData.phone.trim())
-      newErrors.phone = "Mobile number is required";
-    else if (formData.phone.length < 7)
-      newErrors.phone = "Please enter a valid mobile number";
-
-    selects.forEach(({ name }) => {
-      if (!formData[name]) newErrors[name] = "Please select an option";
-    });
-
-    if (!formData[SCORE].trim())
-      newErrors[SCORE] = "Latest education score is required";
-
-    if (!formData.agree)
-      newErrors.agree = "Please accept the privacy policy";
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  // Not prevented when everything is valid: the browser then posts the form to Zoho
-  const handleSubmit = (e) => {
-    if (sending || !validate()) {
-      e.preventDefault();
-      return;
-    }
-
-    if (!prepareLeadForm(e.currentTarget, { mobile: `+91${formData.phone}` })) {
-      e.preventDefault();
-      setErrors({ form: "Sorry, the form can't be sent right now. Please try again later." });
-      return;
-    }
-
-    setSending(true);
-  };
-
-  const inputClass = (name) =>
-    `h-10 w-full rounded-xl border bg-white px-3 text-[14px] outline-none placeholder:text-[#222] ${
-      errors[name] ? "border-red-500" : "border-[#ef4d39]"
-    }`;
-
-  const selectField = ({ name, label, options }) => (
-    <div key={name}>
-      <select
-        name={name}
-        value={formData[name]}
-        onChange={handleChange}
-        aria-label={label}
-        className={`${inputClass(name)} h-11 appearance-none`}
-      >
-        <option value="">{label}</option>
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
-
-      {errors[name] && (
-        <p className="mt-1 text-xs text-red-500">{errors[name]}</p>
-      )}
+// Label, the field itself (children) and its error underneath
+function Field({ id, label, error, className = "", children }) {
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="mb-1.5 block text-[13px] font-semibold text-ink">
+        {label} <span className="text-accent">*</span>
+      </label>
+      {children}
+      <ErrorText id={`${id}-error`}>{error}</ErrorText>
     </div>
   );
+}
+
+export default function AdmissionForm() {
+  const { idOf, errorOf, bind, bindCheckbox, onSubmit, sending, sendError } = useLeadForm();
+
+  const textField = (key, label, props, className) => (
+    <Field id={idOf(key)} label={label} error={errorOf(key)} className={className}>
+      <input name={key} {...bind(key)} maxLength={255} className={fieldClass(errorOf(key))} {...props} />
+    </Field>
+  );
+
+  const selectField = ({ name, label, options }) => (
+    <Field key={name} id={idOf(name)} label={label} error={errorOf(name)}>
+      <LeadSelect
+        name={name}
+        field={bind(name)}
+        placeholder="Select an option"
+        options={options}
+        className={fieldClass(errorOf(name))}
+      />
+    </Field>
+  );
+
+  const phoneError = errorOf(PHONE);
 
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-[0_3px_18px_rgba(0,0,0,0.12)] md:p-5">
-      <h2 className="mb-5 text-center font-jakarta text-[16px] font-medium text-[#111] md:text-[17px]">
+    <div className="@container rounded-2xl bg-white p-5 shadow-[0_3px_18px_rgba(0,0,0,0.12)] md:p-6">
+      <h2 className="text-center font-jakarta text-[17px] font-semibold text-ink md:text-[19px]">
         Register with Us to Take the Next Step
       </h2>
+      <p className="mb-5 mt-1 text-center text-[13px] text-neutral-500">
+        Fill in your details and our counsellor will get in touch.
+      </p>
 
-      <form {...leadFormProps} onSubmit={handleSubmit} noValidate className="space-y-3">
+      <form {...leadFormProps} onSubmit={onSubmit} noValidate className="grid gap-4 @lg:grid-cols-2">
         <LeadFormHiddenFields />
 
-        <div>
-          <input
-            name={NAME}
-            value={formData[NAME]}
-            onChange={handleChange}
-            placeholder="Full Name"
-            autoComplete="name"
-            maxLength={255}
-            className={inputClass(NAME)}
-          />
-          {errors[NAME] && <p className="text-xs text-red-500">{errors[NAME]}</p>}
-        </div>
+        {textField(NAME, "Full Name", { placeholder: "Enter your full name", autoComplete: "name" }, "@lg:col-span-2")}
+        {textField(EMAIL, "Email", { type: "email", placeholder: "you@example.com", autoComplete: "email" })}
 
-        <div>
-          <input
-            type="email"
-            name={EMAIL}
-            value={formData[EMAIL]}
-            onChange={handleChange}
-            placeholder="Email"
-            autoComplete="email"
-            maxLength={255}
-            className={inputClass(EMAIL)}
-          />
-          {errors[EMAIL] && <p className="text-xs text-red-500">{errors[EMAIL]}</p>}
-        </div>
-
-        <div>
-          <div className="flex gap-2">
-            <input
-              value="+91"
-              readOnly
-              aria-label="Country code"
-              className="h-10 w-[64px] rounded-xl border border-[#ef4d39] text-center"
-            />
-            {/* No name: the number goes to Zoho through the hidden mobile field, with +91 in front */}
+        <Field id={idOf(PHONE)} label="Mobile Number" error={phoneError}>
+          {/* +91 and the number look like one field. The number has no name: it goes to Zoho through the
+              hidden mobile field, with +91 in front. */}
+          <div
+            className={`flex h-11 overflow-hidden rounded-lg border bg-white transition duration-200 focus-within:ring-4 ${
+              phoneError
+                ? `${badBorder} focus-within:ring-red-500/15`
+                : `${okBorder} focus-within:border-accent focus-within:ring-accent/15`
+            }`}
+          >
+            <IndiaPrefix className="text-[14px]" />
             <input
               type="tel"
-              value={formData.phone}
-              onChange={handlePhoneChange}
-              placeholder="Mobile Number"
-              aria-label="Mobile Number"
+              {...bind(PHONE)}
+              placeholder="98765 43210"
               inputMode="numeric"
               autoComplete="tel-national"
-              className={inputClass("phone")}
+              className="min-w-0 flex-1 bg-transparent px-3 text-[14px] tracking-wide text-ink outline-none placeholder:tracking-normal placeholder:text-neutral-400"
             />
           </div>
-          {errors.phone && <p className="text-xs text-red-500">{errors.phone}</p>}
-        </div>
+        </Field>
 
         {/* Same order as the Zoho form: the score comes just before the budget */}
-        {selects.slice(0, -1).map(selectField)}
-
-        <div>
-          <input
-            name={SCORE}
-            value={formData[SCORE]}
-            onChange={handleChange}
-            placeholder="Latest Education Score (e.g. 75% or 8.2 CGPA)"
-            maxLength={255}
-            className={inputClass(SCORE)}
-          />
-          {errors[SCORE] && <p className="text-xs text-red-500">{errors[SCORE]}</p>}
-        </div>
-
+        {Object.values(leadSelects).slice(0, -1).map(selectField)}
+        {textField(SCORE, "Latest Education Score", { placeholder: "e.g. 75% or 8.2 CGPA" })}
         {selectField(leadSelects.budget)}
 
-        <div className="flex items-start gap-3 pt-2">
-          {/* No name: only the Zoho fields are sent */}
-          <input
-            type="checkbox"
-            checked={formData.agree}
-            onChange={(e) => {
-              setFormData((prev) => ({ ...prev, agree: e.target.checked }));
-              setErrors((prev) => ({ ...prev, agree: "" }));
-            }}
-            aria-label="I agree to the Privacy Policy"
-            className="mt-1 h-4 w-4 accent-[#1976d2]"
-          />
-
-          <p className="font-jakarta text-[12px] leading-[1.45] text-[#ef4d39]">
-            I agree to PFEC&apos;s{" "}
-            <a href="/privacy-policy" className="underline">
-              Privacy Policy
-            </a>{" "}
-            and consent to receive marketing and transactional updates via
-            RCS, SMS, WhatsApp, and Email.
-          </p>
+        <div className="@lg:col-span-2">
+          <label className="flex cursor-pointer items-start gap-3 pt-1">
+            {/* No name: only the Zoho fields are sent */}
+            <input {...bindCheckbox(AGREE)} className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-accent" />
+            <span className="font-jakarta text-[12px] leading-[1.5] text-neutral-600">
+              I agree to PFEC&apos;s{" "}
+              <a href="/privacy-policy/" target="_blank" className="font-medium text-accent underline">
+                Privacy Policy
+              </a>{" "}
+              and consent to receive marketing and transactional updates via RCS, SMS, WhatsApp, and Email.
+            </span>
+          </label>
+          <ErrorText id={`${idOf(AGREE)}-error`}>{errorOf(AGREE)}</ErrorText>
         </div>
 
-        {errors.agree && <p className="text-xs text-red-500">{errors.agree}</p>}
-        {errors.form && <p className="text-center text-xs text-red-500">{errors.form}</p>}
+        {sendError && (
+          <p role="alert" className="text-center text-[13px] text-red-600 @lg:col-span-2">
+            {sendError}
+          </p>
+        )}
 
-        <div className="flex justify-center pt-2">
+        <div className="flex justify-center pt-1 @lg:col-span-2">
           <button
             type="submit"
             disabled={sending}
-            className="rounded-full bg-[#ef4d39] px-7 py-2 font-jakarta text-[18px] font-bold text-white transition hover:bg-[#d93f2d] disabled:opacity-70"
+            className="inline-flex min-w-[160px] cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-8 py-2.5 font-jakarta text-[17px] font-bold text-white shadow-[0_6px_16px_rgba(233,75,60,0.3)] transition hover:-translate-y-0.5 hover:bg-[#d93f2d] focus:outline-none focus-visible:ring-4 focus-visible:ring-accent/30 disabled:translate-y-0 disabled:cursor-wait disabled:opacity-75"
           >
+            {sending && (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
+            )}
             {sending ? "Sending..." : "Submit"}
           </button>
         </div>

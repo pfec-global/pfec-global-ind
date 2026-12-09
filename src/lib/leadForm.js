@@ -23,6 +23,27 @@ export const leadFields = {
   score: "SingleLine2",
 };
 
+// Mobile numbers: Indian only. The form shows +91 in front; the visitor types the 10 digits, which start with 6-9.
+export const INDIA_CODE = "+91";
+export const INDIAN_MOBILE = /^[6-9]\d{9}$/;
+
+// Keeps only the 10 digits of what was typed or pasted: "+91 98765-43210", "098765 43210" and "919876543210"
+// all become "9876543210". Typing never gets past 10 digits.
+export function cleanIndianMobile(raw) {
+  let digits = raw.replace(/\D/g, "");
+  if (raw.trim().startsWith("+91") || (digits.length === 12 && digits.startsWith("91"))) digits = digits.slice(2);
+  else if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+  return digits.slice(0, 10);
+}
+
+// Error message for a mobile number, or "" when it is a valid Indian mobile number
+export function indianMobileError(digits) {
+  if (!digits) return "Please enter your mobile number";
+  if (digits.length !== 10) return "Mobile number must be 10 digits";
+  if (!INDIAN_MOBILE.test(digits)) return "Enter a valid Indian mobile number (starts with 6, 7, 8 or 9)";
+  return "";
+}
+
 // Dropdowns, in the order of the Zoho form. The score text field comes between "qualification" and "budget".
 // label: shown above the field (branch form) or as the empty choice (AdmissionForm); placeholder: empty choice
 // of the branch form.
