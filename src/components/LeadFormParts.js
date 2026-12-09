@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { INDIA_CODE } from "@/lib/leadForm";
 
@@ -61,6 +62,20 @@ export function IndiaPrefix({ className = "" }) {
   );
 }
 
+// Small round picture beside a dropdown option (nothing when there is none)
+function OptionIcon({ src }) {
+  if (!src) return null;
+  return (
+    <Image
+      src={src}
+      alt=""
+      width={20}
+      height={20}
+      className="h-5 w-5 shrink-0 rounded-full object-cover shadow-[0_0_0_1px_rgba(0,0,0,0.08)]"
+    />
+  );
+}
+
 // Colours of the dropdown list: "accent" (orange, AdmissionForm) or "brand" (blue, branch pages)
 const tones = {
   accent: { active: "bg-accent/[0.07]", selected: "text-accent" },
@@ -89,7 +104,17 @@ function roomBelow(el) {
 //   field: what useLeadForm's bind(name) returns (id, value, onChange, onBlur, aria-*)
 // The list opens upward when there is no room for it below.
 //   className: classes of the closed field (border, height, text size...); optionClassName: text size of the options
-export function LeadSelect({ name, field, placeholder, options, className = "", optionClassName = "text-[14px]", tone = "accent" }) {
+//   iconFor (optional): option -> picture address, shown beside each option and the chosen one (e.g. country flags)
+export function LeadSelect({
+  name,
+  field,
+  placeholder,
+  options,
+  iconFor,
+  className = "",
+  optionClassName = "text-[14px]",
+  tone = "accent",
+}) {
   const { id, value, onChange, onBlur, ...aria } = field;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0); // highlighted option, by index
@@ -174,9 +199,12 @@ export function LeadSelect({ name, field, placeholder, options, className = "", 
         {...aria}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onKeyDown}
-        className={`${className} cursor-pointer truncate pr-10 text-left ${value ? "" : "text-neutral-400"}`}
+        className={`${className} cursor-pointer truncate pr-10 text-left ${value ? "" : "text-neutral-400!"}`}
       >
-        {value || placeholder}
+        <span className="flex min-w-0 items-center gap-2">
+          {value && <OptionIcon src={iconFor?.(value)} />}
+          <span className="truncate">{value || placeholder}</span>
+        </span>
       </button>
       <Chevron open={open} />
 
@@ -208,7 +236,10 @@ export function LeadSelect({ name, field, placeholder, options, className = "", 
                     index === active ? colors.active : ""
                   } ${selected ? `font-semibold ${colors.selected}` : "text-neutral-800"}`}
                 >
-                  {option}
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <OptionIcon src={iconFor?.(option)} />
+                    {option}
+                  </span>
                   {selected && (
                     <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4 shrink-0" aria-hidden="true">
                       <path

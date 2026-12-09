@@ -8,6 +8,8 @@
 // They must stay exactly as Zoho has them, and each option must be written exactly as in Zoho (same spelling,
 // apostrophes and dashes), or Zoho saves the answer empty.
 
+import { builtInFlag } from "@/data/flags";
+
 // Where the answers are posted: the form's "htmlRecords/submit" address, from Zoho Forms > Share > Embed > HTML.
 // Set in .env (NEXT_PUBLIC_, because the form runs in the browser).
 export const LEAD_FORM_URL = process.env.NEXT_PUBLIC_ZOHO_LEAD_FORM_URL;
@@ -45,6 +47,7 @@ export function indianMobileError(digits) {
 }
 
 // Dropdowns, in the order of the Zoho form. The score text field comes between "qualification" and "budget".
+// icon (optional): picture shown beside each option and the chosen one, by option.
 // label: shown above the field (branch form) or as the empty choice (AdmissionForm); placeholder: empty choice
 // of the branch form.
 export const leadSelects = {
@@ -65,6 +68,8 @@ export const leadSelects = {
     label: "Preferred Destination",
     placeholder: "Select Country",
     options: ["Australia", "UK", "USA", "Canada", "Germany", "Europe", "Ireland", "Dubai", "Malaysia", "New Zealand"],
+    // Round flag beside each country, from public/images/flags (src/data/flags.js): "New Zealand" -> new-zealand.png
+    icon: (option) => builtInFlag(option.toLowerCase().replace(/\s+/g, "-")),
   },
   studyLevel: {
     name: "Dropdown2",

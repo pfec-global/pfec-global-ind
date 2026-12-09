@@ -10,8 +10,8 @@ import { ErrorText, IndiaPrefix, LeadSelect } from "@/components/LeadFormParts";
 
 const { name: NAME, email: EMAIL, score: SCORE } = leadFields;
 
-const labelClass = "mb-2 block text-xs font-semibold text-neutral-900 xl:text-[length:calc(0.85*var(--bu))]";
-const sizeClass = "h-11 text-sm xl:h-[calc(2.95*var(--bu))] xl:text-[length:calc(0.95*var(--bu))]";
+const labelClass = "mb-1.5 block text-xs font-semibold text-neutral-900 xl:text-[length:calc(0.85*var(--bu))]";
+const sizeClass = "h-10 text-[16px] sm:h-11 sm:text-sm xl:h-[calc(2.95*var(--bu))] xl:text-[length:calc(0.95*var(--bu))]";
 const okBorder = "border-[#cfd3ee] hover:border-[#aab0dc]";
 const badBorder = "border-red-500 bg-red-50/40";
 const fieldClass = (error) =>
@@ -41,13 +41,14 @@ export default function ConsultationForm() {
     </Field>
   );
 
-  const selectField = ({ name, label, placeholder, options }) => (
+  const selectField = ({ name, label, placeholder, options, icon }) => (
     <Field key={name} id={idOf(name)} label={label} error={errorOf(name)}>
       <LeadSelect
         name={name}
         field={bind(name)}
         placeholder={placeholder}
         options={options}
+        iconFor={icon}
         className={fieldClass(errorOf(name))}
         optionClassName="text-sm xl:text-[length:calc(0.95*var(--bu))]"
         tone="brand"
@@ -70,7 +71,7 @@ export default function ConsultationForm() {
         Book a Free Consultation with PFEC Global
       </h2>
 
-      <div className="mt-5 grid gap-x-[calc(1.75*var(--bu))] gap-y-4 sm:grid-cols-2 xl:mt-[calc(1.5*var(--bu))] xl:gap-y-[calc(1.1*var(--bu))]">
+      <div className="mt-4 grid gap-x-[calc(1.75*var(--bu))] gap-y-3 sm:mt-5 sm:grid-cols-2 sm:gap-y-4 xl:mt-[calc(1.5*var(--bu))] xl:gap-y-[calc(1.1*var(--bu))]">
         {textField(NAME, "Student Name", { placeholder: "Enter Student’s Name", autoComplete: "name" }, "sm:col-span-2")}
         {textField(EMAIL, "Email", { type: "email", placeholder: "you@email.com", autoComplete: "email" })}
 

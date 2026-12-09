@@ -18,7 +18,9 @@ export default function Contact() {
       id="contact"
       className="scroll-mt-20 bg-[#f1f4f8] py-12 lg:py-16"
     >
-      <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 sm:px-6 md:grid-cols-2 lg:px-8">
+      {/* Text above the form on phones and tablets; side by side from lg, where the form gets the wider column
+          (1.3 : 1) so its two columns of fields have room for their labels */}
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:px-8">
 
         {/* Left Content */}
         <motion.div {...fadeUp()}>

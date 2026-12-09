@@ -82,7 +82,7 @@ export default function ConsultationModal() {
             role="dialog"
             aria-modal="true"
             aria-label="Book a FREE Consultation"
-            className="relative my-auto w-full max-w-md"
+            className="relative my-auto w-full max-w-2xl"
             // Zoom: starts tiny on the clicked button, grows to the middle of the screen with a small
             // overshoot (the spring), and on closing shrinks back into the button
             initial={{ opacity: 0, scale: 0.15, x: from.x, y: from.y }}
