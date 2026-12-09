@@ -30,7 +30,7 @@ const destinations = [
   },
   {
     name: "USA",
-    text: "The USA boasts prestigious universities such as Oxford, Cambridge, and Imperial College London. It offers short-duration courses, excellent research opportunities, and an easy post-study work visa process, making it a popular study destination.",
+    text: "The USA is home to prestigious universities such as Harvard University, Stanford University, and the Massachusetts Institute of Technology (MIT). It offers flexible academic programmes, cutting-edge research facilities, globally recognised degrees, and post-study work opportunities through Optional Practical Training (OPT), making it a leading destination for international students.",
   },
 ];
 
