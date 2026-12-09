@@ -1,6 +1,7 @@
 import { Montserrat, Yeseva_One } from "next/font/google";
 import { MotionConfig } from "motion/react";
 import { Suspense } from "react";
+import Script from "next/script";
 import Navbar from "@/components/Navbar";
 import NavbarWithCms from "@/components/NavbarWithCms";
 import Footer from "@/components/Footer";
@@ -62,6 +63,9 @@ export default function RootLayout({ children }) {
           {/* Popup with the registration form - opens from any "Book a FREE Consultation" button */}
           <ConsultationModal />
         </MotionConfig>
+        {/* Zoho Forms UTM tracking, on every page: remembers where the visitor came from (utm_source, utm_medium, ...)
+            and passes it to Zoho Forms forms, so each lead shows its traffic source. The code is in public/. */}
+        <Script id="zoho-forms-utm-tracking" src="/zoho-forms-utm-tracking.js" strategy="afterInteractive" />
       </body>
     </html>
   );
