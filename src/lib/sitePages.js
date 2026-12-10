@@ -37,7 +37,8 @@ const FALLBACK_PAGES = [
 
 // Folders that are not part of the address: route groups "(name)", private "_name", parallel "@name"
 const skipsInUrl = (name) => /^\(.*\)$/.test(name);
-const notAPage = (name) => name.startsWith("_") || name.startsWith("@") || name === "api";
+// thank-you: only opens after sending the lead form, so it is not listed
+const notAPage = (name) => name.startsWith("_") || name.startsWith("@") || name === "api" || name === "thank-you";
 
 // Every page.js under src/app that has no [slug] part -> its address ("/", "/about-us", ...)
 // The turbopackIgnore comments stop the build from copying the whole project into the server bundle

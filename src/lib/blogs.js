@@ -258,12 +258,16 @@ export const getBlogPost = safely(async (slug, preview = false) => {
     .map((block) => faqToMarkdown(block.question_answer));
 
   const card = toPost(post);
-  const cover = post.cover_image?.formats?.large ?? post.cover_image;
+  // The original upload, not a resized copy: Strapi's copies are smaller and compressed again, which made the
+  // hero picture blurry. Its width and height let the hero show the whole picture, uncropped.
+  const cover = post.cover_image;
   const summary = stripMarkdown(post.summary);
   return {
     ...card,
     slug: post.slug,
     image: cover?.url ? absolute(cover.url) : null,
+    imageWidth: cover?.width ?? null,
+    imageHeight: cover?.height ?? null,
     // "21st September 2026 · 10:30 AM"
     updated: [card.updated, post.time?.trim()].filter(Boolean).join(" · "),
     summary,

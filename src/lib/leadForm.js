@@ -14,8 +14,34 @@ import { builtInFlag } from "@/data/flags";
 // Set in .env (NEXT_PUBLIC_, because the form runs in the browser).
 export const LEAD_FORM_URL = process.env.NEXT_PUBLIC_ZOHO_LEAD_FORM_URL;
 
-// Optional: page Zoho sends the visitor to after the form is sent. Empty -> Zoho shows the form's own thank-you page.
+// Page Zoho sends the visitor to after the form is sent. Empty -> this site's own thank-you page (/thank-you/).
 const REDIRECT_URL = process.env.NEXT_PUBLIC_ZOHO_LEAD_FORM_REDIRECT_URL ?? "";
+export const THANK_YOU_PATH = "/thank-you/";
+
+// The thank-you page only opens right after the form was sent: just before sending, a mark is saved in this tab
+// (sessionStorage), and the thank-you page takes it away when it opens. Opened any other way (typed address,
+// bookmark, reload) it sends the visitor to the home page. The mark is valid for 30 minutes.
+const SENT_KEY = "pfec-lead-sent";
+const SENT_VALID_MS = 30 * 60 * 1000;
+
+function markLeadSent() {
+  try {
+    sessionStorage.setItem(SENT_KEY, String(Date.now()));
+  } catch {
+    // Storage blocked (private mode on some browsers): the thank-you page then sends the visitor home
+  }
+}
+
+// True once per sent form, on the thank-you page
+export function takeLeadSent() {
+  try {
+    const sentAt = Number(sessionStorage.getItem(SENT_KEY));
+    sessionStorage.removeItem(SENT_KEY);
+    return sentAt > 0 && Date.now() - sentAt < SENT_VALID_MS;
+  } catch {
+    return false;
+  }
+}
 
 // Text fields
 export const leadFields = {
@@ -197,7 +223,8 @@ export function prepareLeadForm(form, { mobile }) {
     if (form.elements[name]) form.elements[name].value = value;
   };
   set(leadFields.mobile, mobile);
-  set("zf_redirect_url", REDIRECT_URL);
+  set("zf_redirect_url", REDIRECT_URL || `${window.location.origin}${THANK_YOU_PATH}`);
   UTM_FIELDS.forEach((name) => set(name, readCookie(name)));
+  markLeadSent();
   return true;
 }

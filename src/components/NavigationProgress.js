@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { isConsultationButton } from "@/components/ConsultationModal";
 
-// Thin bar across the very top of the window with a small spinning circle at the top right, shown while the site
-// moves to another page (the classic "NProgress" look). Next.js has no page-change event for the whole site, so:
+// Thin bar across the very top of the window, shown while the site moves to another page (the classic "NProgress"
+// look, without its spinning circle). Next.js has no page-change event for the whole site, so:
 // - it starts when a link to another page of the site is clicked, or the browser's back / forward button is used
 // - it finishes when the new page's address (path or ?query) is in place
 // Links that open the consultation popup, open in a new tab, go to another website or only jump within the same
@@ -101,8 +101,6 @@ export default function NavigationProgress() {
         className="h-[3px] origin-left bg-accent shadow-[0_0_10px_rgba(233,75,60,0.7)] transition-transform duration-200 ease-out"
         style={{ transform: `scaleX(${progress})` }}
       />
-      {/* The spinning circle at the top right */}
-      <span className="absolute right-4 top-3 block h-[18px] w-[18px] animate-spin rounded-full border-2 border-transparent border-l-accent border-t-accent" />
     </div>
   );
 }

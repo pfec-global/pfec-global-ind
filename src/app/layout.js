@@ -55,7 +55,7 @@ export default function RootLayout({ children }) {
           <Suspense fallback={<Footer />}>
             <FooterWithCms />
           </Suspense>
-          {/* Loading bar and spinner at the top of the window while moving to another page.
+          {/* Loading bar at the top of the window while moving to another page.
               In Suspense because it reads the address's ?query (useSearchParams). */}
           <Suspense fallback={null}>
             <NavigationProgress />
