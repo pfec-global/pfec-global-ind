@@ -12,6 +12,8 @@ import "./globals.css";
 
 // Google Analytics 4 measurement ID, from .env (NEXT_PUBLIC_GA_MEASUREMENT_ID). Empty: the tag is left out.
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+// Google Tag Manager container ID, from .env (NEXT_PUBLIC_GTM_ID). Empty: Tag Manager is left out.
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
@@ -45,6 +47,17 @@ export default function RootLayout({ children }) {
       {/* overflow-x-clip: nothing that pokes out at the sides (sliding rows, floating decorations, hover lifts)
           can make the page scroll sideways. "clip" rather than "hidden", so the sticky navbar keeps working. */}
       <body className="overflow-x-clip font-sans" suppressHydrationWarning>
+        {/* Google Tag Manager for visitors with JavaScript turned off (Google asks for it right after <body>) */}
+        {GTM_ID && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+            />
+          </noscript>
+        )}
         {/* Skips the movement in animations for visitors who turned on "reduce motion" on their device */}
         <MotionConfig reducedMotion="user">
           {/* Navbar and Footer are shared by every page */}
@@ -69,6 +82,18 @@ export default function RootLayout({ children }) {
         {/* Zoho Forms UTM tracking, on every page: remembers where the visitor came from (utm_source, utm_medium, ...)
             and passes it to Zoho Forms forms, so each lead shows its traffic source. The code is in public/. */}
         <Script id="zoho-forms-utm-tracking" src="/zoho-forms-utm-tracking.js" strategy="afterInteractive" />
+        {/* Google Tag Manager, on every page: Google's standard container code */}
+        {GTM_ID && (
+          <Script id="google-tag-manager" strategy="afterInteractive">
+            {`
+              (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+              new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+              j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+              'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+              })(window,document,'script','dataLayer','${GTM_ID}');
+            `}
+          </Script>
+        )}
         {/* Google tag (Google Analytics 4), on every page */}
         {GA_MEASUREMENT_ID && (
           <>
