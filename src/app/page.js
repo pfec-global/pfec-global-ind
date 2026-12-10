@@ -87,8 +87,8 @@ export default async function Home() {
       {cms.leadership?.leaders && <LeadershipTeam {...onlyFromCms(cms.leadership)} background="bg-[#f9f9f9]" />}
       {cms.awards?.awards && <AwardTrophies {...onlyFromCms(cms.awards)} slider />}
       {/* "Our Professional Certifications, Memberships, and Partnerships" and "Recognitions": animated logos */}
-      {/* With the turning flag wheel beside the cards */}
-      <Certifications wheel />
+      {/* The cards in one centred row. The turning flag wheel is hidden for now: put back "wheel" to show it beside the cards */}
+      <Certifications />
       {/* Recognitions: hidden on the home page for now */}
       {/* <Recognitions /> */}
       {morePartners?.items && <Partners {...onlyFromCms(morePartners)} />}

@@ -10,6 +10,9 @@ import ConsultationModal from "@/components/ConsultationModal";
 import NavigationProgress from "@/components/NavigationProgress";
 import "./globals.css";
 
+// Google Analytics 4 measurement ID, from .env (NEXT_PUBLIC_GA_MEASUREMENT_ID). Empty: the tag is left out.
+const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
@@ -66,6 +69,24 @@ export default function RootLayout({ children }) {
         {/* Zoho Forms UTM tracking, on every page: remembers where the visitor came from (utm_source, utm_medium, ...)
             and passes it to Zoho Forms forms, so each lead shows its traffic source. The code is in public/. */}
         <Script id="zoho-forms-utm-tracking" src="/zoho-forms-utm-tracking.js" strategy="afterInteractive" />
+        {/* Google tag (Google Analytics 4), on every page */}
+        {GA_MEASUREMENT_ID && (
+          <>
+            <Script
+              id="google-tag"
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-tag-init" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${GA_MEASUREMENT_ID}');
+              `}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   );
