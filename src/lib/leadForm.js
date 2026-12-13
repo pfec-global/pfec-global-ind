@@ -215,7 +215,6 @@ export function prepareLeadForm(form, { mobile }) {
   // The page the form was sent from, e.g. https://pfecglobal.in/contact-us/
   const pageUrl = `${window.location.origin}${window.location.pathname}`;
   set("zf_referrer_name", pageUrl);
-  set("zf_redirect_url", REDIRECT_URL || `${window.location.origin}${THANK_YOU_PATH}`);
   set("zc_gad", "");
   // Without UTM tags in the address, the Zoho script saves this site's own address as the source (e.g.
   // "pfecglobal.in", medium "referral"): that is not a real source, so the website / organic values are used instead
@@ -225,6 +224,11 @@ export function prepareLeadForm(form, { mobile }) {
     ? Object.fromEntries(UTM_FIELDS.map((name) => [name, readCookie(name)]))
     : { utm_source: "website", utm_medium: "organic", utm_campaign: pageUrl, utm_term: "", utm_content: "" };
   UTM_FIELDS.forEach((name) => set(name, utm[name]));
+  // The thank-you page Zoho sends the visitor to, with the same UTM values in its address (the empty ones left out),
+  // e.g. /thank-you/?utm_source=facebook&utm_medium=cpc&utm_campaign=pune_launch - so tracking tools see them
+  const thankYou = new URL(REDIRECT_URL || THANK_YOU_PATH, window.location.origin);
+  UTM_FIELDS.forEach((name) => utm[name] && thankYou.searchParams.set(name, utm[name]));
+  set("zf_redirect_url", thankYou.href);
   markLeadSent();
   return true;
 }
