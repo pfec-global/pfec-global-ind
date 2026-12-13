@@ -241,6 +241,37 @@ export function LeadFormHiddenFields({ mobile = "" }) {
   );
 }
 
+// The visitor's answers, kept in this tab (sessionStorage) for the thank-you page to show them:
+// { name, email, mobile, answers: [{ label, value }] } - answers are the dropdowns, in the form's order.
+// Nothing is kept once the tab is closed.
+const DETAILS_KEY = "pfec-lead-details";
+
+function saveLeadDetails(form, mobile) {
+  const get = (name) => form.elements[name]?.value?.trim() ?? "";
+  const details = {
+    name: get(leadFields.name),
+    email: get(leadFields.email),
+    mobile,
+    answers: Object.values(leadSelects)
+      .map(({ name, label }) => ({ label, value: get(name) }))
+      .filter((answer) => answer.value),
+  };
+  try {
+    sessionStorage.setItem(DETAILS_KEY, JSON.stringify(details));
+  } catch {
+    // Storage blocked: the thank-you page then shows its general message
+  }
+}
+
+// The answers saved by saveLeadDetails, or null (the page was opened without sending the form in this tab)
+export function readLeadDetails() {
+  try {
+    return JSON.parse(sessionStorage.getItem(DETAILS_KEY)) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 // Call from the form's onSubmit once the answers are valid. Fills the hidden fields once more, with the latest
 // values, and returns true if the form can be sent; false (and logs why) when the Zoho address is missing from .env.
 //   mobile: the full mobile number with its country code
@@ -254,6 +285,7 @@ export function prepareLeadForm(form, { mobile }) {
   };
   set(leadFields.mobile, mobile);
   Object.entries(leadTrackingValues()).forEach(([name, value]) => set(name, value));
+  saveLeadDetails(form, mobile);
   markLeadSent();
   return true;
 }
