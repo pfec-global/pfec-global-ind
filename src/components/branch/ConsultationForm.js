@@ -8,7 +8,7 @@ import { ErrorText, IndiaPrefix, LeadSelect } from "@/components/LeadFormParts";
 // fields and options are in src/lib/leadForm.js, the checks and sending in src/hooks/useLeadForm.js
 // (shared with AdmissionForm). On submit the browser posts the form to Zoho.
 
-const { name: NAME, email: EMAIL, score: SCORE } = leadFields;
+const { name: NAME, email: EMAIL } = leadFields;
 
 const labelClass = "mb-1.5 block text-xs font-semibold text-neutral-900 xl:text-[length:calc(0.85*var(--bu))]";
 const sizeClass = "h-10 text-[16px] sm:h-11 sm:text-sm xl:h-[calc(2.95*var(--bu))] xl:text-[length:calc(0.95*var(--bu))]";
@@ -97,10 +97,8 @@ export default function ConsultationForm() {
           </div>
         </Field>
 
-        {/* Same order as the Zoho form: the score comes just before the budget */}
-        {Object.values(leadSelects).slice(0, -1).map(selectField)}
-        {textField(SCORE, "Latest Education Score", { placeholder: "e.g. 75% or 8.2 CGPA" })}
-        {selectField(leadSelects.budget)}
+        {/* Same order as the Zoho form */}
+        {Object.values(leadSelects).map(selectField)}
       </div>
 
       <label className="mt-5 flex cursor-pointer items-center gap-3 text-xs text-neutral-700 xl:text-[length:calc(0.8*var(--bu))]">

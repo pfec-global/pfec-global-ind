@@ -10,7 +10,7 @@ import { ErrorText, IndiaPrefix, LeadSelect } from "@/components/LeadFormParts";
 // Two columns when the form is at least 24rem wide (container query: contact page, popup, sidebars), one on phones.
 // Text is 16px on phones: smaller makes iPhones zoom into the field when it is tapped.
 
-const { name: NAME, email: EMAIL, score: SCORE } = leadFields;
+const { name: NAME, email: EMAIL } = leadFields;
 
 const baseField =
   "h-10 w-full rounded-lg border bg-white px-3 text-[16px] text-ink sm:text-[14px] outline-none transition duration-200 placeholder:text-neutral-400";
@@ -95,10 +95,8 @@ export default function AdmissionForm() {
           </div>
         </Field>
 
-        {/* Same order as the Zoho form: the score comes just before the budget */}
-        {Object.values(leadSelects).slice(0, -1).map(selectField)}
-        {textField(SCORE, "Latest Education Score", { placeholder: "e.g. 75% or 8.2 CGPA" })}
-        {selectField(leadSelects.budget)}
+        {/* Same order as the Zoho form */}
+        {Object.values(leadSelects).map(selectField)}
 
         <div className="@sm:col-span-2">
           <label className="flex cursor-pointer items-start gap-3 pt-1">

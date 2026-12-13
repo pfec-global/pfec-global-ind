@@ -14,12 +14,12 @@ import {
 // Every field is required. A field shows its error once the visitor has left it, or after pressing Submit,
 // and the error goes away as soon as it is corrected. The mobile number is Indian only: +91 and 10 digits.
 
-const { name: NAME, email: EMAIL, score: SCORE } = leadFields;
+const { name: NAME, email: EMAIL } = leadFields;
 export const PHONE = "phone"; // the 10 digits; sent as the Zoho mobile field with +91 in front
 export const AGREE = "agree"; // privacy checkbox; not sent
 
 // In the order the fields are shown (= the Zoho form's order), so Submit goes to the first wrong one
-const fieldOrder = [NAME, EMAIL, PHONE, ...Object.values(leadSelects).map(({ name }) => name), SCORE, AGREE];
+const fieldOrder = [NAME, EMAIL, PHONE, ...Object.values(leadSelects).map(({ name }) => name), AGREE];
 
 function errorFor(key, value) {
   switch (key) {
@@ -33,8 +33,6 @@ function errorFor(key, value) {
       return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim()) ? "" : "Please enter a valid email address";
     case PHONE:
       return indianMobileError(value);
-    case SCORE:
-      return value.trim() ? "" : "Please enter your latest score";
     case AGREE:
       return value ? "" : "Please accept the Privacy Policy to continue";
     default: // dropdowns

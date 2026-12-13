@@ -48,7 +48,6 @@ export const leadFields = {
   name: "SingleLine", // the only field Zoho itself requires
   email: "Email",
   mobile: "SingleLine1", // sent with the country code in front, e.g. +919876543210
-  score: "SingleLine2",
 };
 
 // Mobile numbers: Indian only. The form shows +91 in front; the visitor types the 10 digits, which start with 6-9.
@@ -72,7 +71,7 @@ export function indianMobileError(digits) {
   return "";
 }
 
-// Dropdowns, in the order of the Zoho form. The score text field comes between "qualification" and "budget".
+// Dropdowns, in the order of the Zoho form.
 // icon (optional): picture shown beside each option and the chosen one, by option.
 // label: shown above the field (branch form) or as the empty choice (AdmissionForm); placeholder: empty choice
 // of the branch form.
@@ -161,19 +160,6 @@ export const leadSelects = {
       "Other",
     ],
   },
-  budget: {
-    name: "Dropdown7",
-    label: "Education Budget",
-    placeholder: "Choose your Budget Range",
-    options: [
-      "Above ₹30 Lakhs",
-      "₹20–30 Lakhs",
-      "₹15–20 Lakhs",
-      "₹10–15 Lakhs",
-      "Less than ₹10 Lakhs",
-      "Need Counselling",
-    ],
-  },
 };
 
 // Attributes of the <form> tag that Zoho's embed code uses
@@ -214,6 +200,8 @@ const readCookie = (name) => {
 //   mobile: the full mobile number with its country code
 // The utm_* values come from the cookies saved by the Zoho UTM tracking script (public/zoho-forms-utm-tracking.js),
 // so each lead records where the visitor came from - even when they arrived on another page of the site.
+// A visitor who came without UTM tags (no utm_source cookie) is recorded as web / organic, with the page the
+// form was sent from as the campaign.
 export function prepareLeadForm(form, { mobile }) {
   if (!LEAD_FORM_URL) {
     console.error("Lead form: NEXT_PUBLIC_ZOHO_LEAD_FORM_URL is not set in .env, so the form cannot be sent.");
@@ -224,7 +212,11 @@ export function prepareLeadForm(form, { mobile }) {
   };
   set(leadFields.mobile, mobile);
   set("zf_redirect_url", REDIRECT_URL || `${window.location.origin}${THANK_YOU_PATH}`);
-  UTM_FIELDS.forEach((name) => set(name, readCookie(name)));
+  const pageUrl = `${window.location.origin}${window.location.pathname}`;
+  const utm = readCookie("utm_source")
+    ? Object.fromEntries(UTM_FIELDS.map((name) => [name, readCookie(name)]))
+    : { utm_source: "web", utm_medium: "organic", utm_campaign: pageUrl, utm_term: "", utm_content: "" };
+  UTM_FIELDS.forEach((name) => set(name, utm[name]));
   markLeadSent();
   return true;
 }
