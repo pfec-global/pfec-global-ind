@@ -43,7 +43,9 @@ export const officeCountries = [
       },
       {
         city: "Pune",
-        address: "Regus Platinum Capital, 81/27 CTS 1340, N Main Rd, Mundhwa, Pune, Maharashtra – 411036",
+        learnMoreHref: "/study-abroad-consultant-in-pune",
+        address:
+          "Regus Platinum Capital, 81/27 CTS 1340, N Main Rd, Opp. Punawala Fincorp Building, Mundhwa, Pune, Maharashtra – 411036",
         phone: "+91 77788 49791",
         socials: {
           facebook: "https://www.facebook.com/p/PFEC-Global-Pune-61596851606437/",

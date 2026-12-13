@@ -1,6 +1,4 @@
-"use client";
-
-import { useState } from "react";
+import Link from "next/link";
 
 // Outline icons (24×24) for the service cards.
 const icons = {
@@ -29,91 +27,110 @@ const icons = {
   ),
 };
 
-// Each title is split into its two lines, as in the design.
+// The service cards. href: the service page the card opens.
 const services = [
-  { title: ["Profile Review", "& Counselling"], icon: "profile" },
-  { title: ["University &", "Course Selection"], icon: "university" },
-  { title: ["Application", "Assistance"], icon: "application" },
-  { title: ["Scholarship", "Guidance"], icon: "scholarship" },
-  { title: ["Visa", "Assistance"], icon: "visa" },
-  { title: ["Pre-Departure", "Support"], icon: "departure" },
+  {
+    title: "Profile Review & Counselling",
+    text: "A free one-on-one session to understand your goals and plan the right path.",
+    href: "/service-archive-page",
+    icon: "profile",
+  },
+  {
+    title: "University & Course Selection",
+    text: "Shortlist universities and courses that match your profile, budget and career plans.",
+    href: "/admission-support",
+    icon: "university",
+  },
+  {
+    title: "Application Assistance",
+    text: "Documents, SOPs and applications prepared and submitted on time.",
+    href: "/admission-support",
+    icon: "application",
+  },
+  {
+    title: "Scholarship Guidance",
+    text: "Find the scholarships you qualify for and apply with confidence.",
+    href: "/scholarships",
+    icon: "scholarship",
+  },
+  {
+    title: "Visa Assistance",
+    text: "Step-by-step help with your student visa file, from documents to interview.",
+    href: "/visa-services",
+    icon: "visa",
+  },
+  {
+    title: "Pre-Departure Support",
+    text: "Accommodation, health insurance and travel sorted before you fly.",
+    href: "/student-accommodations",
+    icon: "departure",
+  },
 ];
 
 export default function Services() {
-  // The highlighted card follows the mouse (or keyboard focus); the first one is highlighted by default.
-  const [active, setActive] = useState(0);
-
   return (
     <section id="services" className="bg-[#290098] text-white">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:px-8 xl:grid-cols-[calc(27*var(--bu))_1fr] xl:gap-8 xl:py-[calc(6*var(--bu))]">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:px-8 xl:grid-cols-[calc(24*var(--bu))_1fr] xl:gap-[calc(3*var(--bu))] xl:py-[calc(5*var(--bu))]">
         <div>
-          <p className="text-xs font-bold uppercase xl:text-[length:calc(0.77*var(--bu))]">
+          <p className="text-xs font-bold uppercase tracking-wider text-white/80 xl:text-[length:calc(0.77*var(--bu))]">
             Our Services
           </p>
-          <h2 className="mt-2 max-w-[calc(22*var(--bu))] text-3xl font-bold leading-tight xl:mt-[calc(0.6*var(--bu))] xl:text-[length:calc(1.95*var(--bu))] xl:leading-[calc(2.25*var(--bu))]">
+          <h2 className="mt-2 max-w-[calc(22*var(--bu))] text-3xl font-bold leading-tight xl:mt-[calc(0.6*var(--bu))] xl:text-[length:calc(1.95*var(--bu))] xl:leading-[calc(2.4*var(--bu))]">
             Everything you need to Study Abroad, in One Place.
           </h2>
-          <hr className="mt-5 w-40 border-white/70 xl:mt-[calc(1.45*var(--bu))] xl:w-[calc(14.8*var(--bu))]" />
-          <p className="mt-5 max-w-[calc(27*var(--bu))] text-sm leading-relaxed text-white/85 xl:mt-[calc(1.45*var(--bu))] xl:text-[length:calc(1*var(--bu))] xl:leading-[calc(1.55*var(--bu))]">
+          <hr className="mt-5 w-24 border-t-2 border-accent xl:mt-[calc(1.45*var(--bu))] xl:w-[calc(6*var(--bu))]" />
+          <p className="mt-5 max-w-[calc(24*var(--bu))] text-sm leading-relaxed text-white/85 xl:mt-[calc(1.45*var(--bu))] xl:text-[length:calc(1*var(--bu))] xl:leading-[calc(1.55*var(--bu))]">
             From your first conversation to your departure, get expert support
             across your study abroad journey.
           </p>
+          <Link
+            href="/service-archive-page"
+            className="group mt-6 inline-flex items-center gap-2 rounded-lg border border-white/40 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-300 hover:border-accent hover:bg-accent xl:mt-[calc(1.8*var(--bu))] xl:text-[length:calc(0.95*var(--bu))]"
+          >
+            View All Services
+            <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </Link>
         </div>
 
-        <ul
-          onMouseLeave={() => setActive(0)}
-          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:gap-x-[calc(1.55*var(--bu))] xl:gap-y-[calc(1.6*var(--bu))]"
-        >
-          {services.map(({ title, icon }, i) => {
-            const on = active === i;
-            return (
-              <li key={icon}>
-                <a
-                  href="#consultation"
-                  onMouseEnter={() => setActive(i)}
-                  onFocus={() => setActive(i)}
-                  className={`flex h-full items-center gap-5 rounded-xl px-5 py-5 transition duration-300 xl:min-h-[calc(8.25*var(--bu))] xl:gap-[calc(2.2*var(--bu))] xl:rounded-[calc(0.95*var(--bu))] xl:px-[calc(1.5*var(--bu))] ${
-                    on
-                      ? "bg-accent text-white shadow-[0_8px_20px_rgba(0,0,0,0.3)]"
-                      : "bg-white text-neutral-900"
-                  }`}
-                >
-                  <span
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-[#290098] transition-colors duration-300 xl:h-[calc(3.25*var(--bu))] xl:w-[calc(3.25*var(--bu))] ${
-                      on ? "bg-white/90" : "bg-neutral-100"
-                    }`}
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:gap-[calc(1.3*var(--bu))]">
+          {services.map(({ title, text, href, icon }) => (
+            <li key={icon}>
+              {/* Card: lifts on hover (and keyboard focus), its icon turns orange and the arrow slides */}
+              <Link
+                href={href}
+                className="group flex h-full flex-col rounded-2xl border-b-4 border-transparent bg-white p-5 text-neutral-900 shadow-[0_4px_14px_rgba(0,0,0,0.12)] transition duration-300 hover:-translate-y-1.5 hover:border-accent hover:shadow-[0_14px_30px_rgba(0,0,0,0.3)] focus-visible:-translate-y-1.5 focus-visible:border-accent xl:rounded-[calc(1.1*var(--bu))] xl:p-[calc(1.5*var(--bu))]"
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#290098]/[0.08] text-[#290098] transition-colors duration-300 group-hover:bg-accent group-hover:text-white group-focus-visible:bg-accent group-focus-visible:text-white xl:h-[calc(3.1*var(--bu))] xl:w-[calc(3.1*var(--bu))]">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-6 w-6 xl:h-[calc(1.6*var(--bu))] xl:w-[calc(1.6*var(--bu))]"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="h-7 w-7 xl:h-[calc(1.9*var(--bu))] xl:w-[calc(1.9*var(--bu))]"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      {icons[icon]}
-                    </svg>
-                  </span>
-                  <span>
-                    <span className="block text-lg font-bold leading-snug xl:text-[length:calc(1.45*var(--bu))] xl:leading-[calc(1.75*var(--bu))]">
-                      {title[0]}
-                      <br />
-                      {title[1]}
-                    </span>
-                    <span
-                      className={`mt-1.5 block text-sm transition-colors duration-300 xl:mt-[calc(0.55*var(--bu))] xl:text-[length:calc(0.9*var(--bu))] ${
-                        on ? "text-white/80" : "text-neutral-500"
-                      }`}
-                    >
-                      Get Started &gt;
-                    </span>
-                  </span>
-                </a>
-              </li>
-            );
-          })}
+                    {icons[icon]}
+                  </svg>
+                </span>
+                <h3 className="mt-4 text-[17px] font-bold leading-snug xl:mt-[calc(1.1*var(--bu))] xl:text-[length:calc(1.15*var(--bu))]">
+                  {title}
+                </h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-neutral-600 xl:text-[length:calc(0.88*var(--bu))]">
+                  {text}
+                </p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent xl:mt-[calc(1*var(--bu))] xl:text-[length:calc(0.88*var(--bu))]">
+                  Learn More
+                  <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

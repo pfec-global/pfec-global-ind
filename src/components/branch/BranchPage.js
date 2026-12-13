@@ -91,9 +91,11 @@ export default function BranchPage({ branch }) {
         <Reveal>
           <Team branch={branch} />
         </Reveal>
-        <Reveal>
-          <WhyTrust />
-        </Reveal>
+        <Suspense fallback={null}>
+          <Reveal>
+            <WhyTrust />
+          </Reveal>
+        </Suspense>
         <Reveal>
           <OfficeGallery branch={branch} />
         </Reveal>

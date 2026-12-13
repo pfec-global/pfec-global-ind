@@ -68,8 +68,10 @@ export default function Team({ branch }) {
             or {branch.language}.
           </p>
 
+          {/* data-consultation: opens the consultation popup (ConsultationModal); without JavaScript it scrolls to the form */}
           <a
             href="#consultation"
+            data-consultation
             className="mt-7 inline-flex items-center gap-3 rounded-lg bg-[#290098] px-4 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90 xl:mt-[calc(3.8*var(--bu))] xl:px-[calc(1*var(--bu))] xl:py-[calc(0.95*var(--bu))] xl:text-[length:calc(1*var(--bu))]"
           >
             Book FREE Appointment

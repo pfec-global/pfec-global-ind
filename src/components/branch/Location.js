@@ -1,6 +1,3 @@
-// TODO: replace with the offices' real opening hours.
-const HOURS = ["[Mon–Sat, 00:00–00:00]", "[Sunday: Closed]"];
-
 const iconClass = "h-5 w-5 shrink-0 text-brand xl:h-[calc(1.35*var(--bu))] xl:w-[calc(1.35*var(--bu))]";
 
 const icons = {
@@ -69,9 +66,11 @@ export default function Location({ branch }) {
               <p className="flex gap-3">
                 <span className="mt-0.5">{icons.clock}</span>
                 <span>
-                  {HOURS[0]}
-                  <br />
-                  {HOURS[1]}
+                  {branch.hours.map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
                 </span>
               </p>
             </address>

@@ -94,8 +94,10 @@ const ctaContent = (
       Interested in Australia? We can check your eligibility and guide you on
       the next steps for FREE!
     </p>
+    {/* data-consultation: opens the consultation popup (ConsultationModal); without JavaScript it scrolls to the form */}
     <a
       href="#consultation"
+      data-consultation
       className="mt-5 inline-flex items-center gap-3 rounded-lg bg-accent px-4 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90 xl:mt-[calc(1.4*var(--bu))] xl:px-[calc(1.15*var(--bu))] xl:py-[calc(0.95*var(--bu))] xl:text-[length:calc(1*var(--bu))]"
     >
       Check Eligibility

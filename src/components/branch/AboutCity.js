@@ -96,6 +96,9 @@ const courseRows = [
   ],
 ];
 
+// "Browse Top Courses" button under the text - hidden for now
+const SHOW_COURSES_BUTTON = false;
+
 // Why study abroad from this city, and the course chips. branch is one entry of src/data/branches.js.
 export default function AboutCity({ branch }) {
   return (
@@ -116,15 +119,19 @@ export default function AboutCity({ branch }) {
               ))}
             </div>
 
-            <a
-              href="#"
-              className="mt-6 inline-flex items-center gap-3 rounded-lg bg-accent px-4 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90 xl:mt-[calc(2.1*var(--bu))] xl:px-[calc(1*var(--bu))] xl:py-[calc(0.95*var(--bu))] xl:text-[length:calc(1*var(--bu))]"
-            >
-              Browse Top Courses
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </a>
+            {/* "Browse Top Courses" button: hidden for now (the course pages are turned off).
+                To show it again, set SHOW_COURSES_BUTTON to true and give it its link. */}
+            {SHOW_COURSES_BUTTON && (
+              <a
+                href="#"
+                className="mt-6 inline-flex items-center gap-3 rounded-lg bg-accent px-4 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90 xl:mt-[calc(2.1*var(--bu))] xl:px-[calc(1*var(--bu))] xl:py-[calc(0.95*var(--bu))] xl:text-[length:calc(1*var(--bu))]"
+              >
+                Browse Top Courses
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </a>
+            )}
           </div>
 
           {/* Course chips: rows line up on the right on desktop */}
@@ -132,9 +139,11 @@ export default function AboutCity({ branch }) {
             {courseRows.map((row) => (
               <li key={row[0].label} className="contents xl:flex xl:gap-[calc(0.85*var(--bu))]">
                 {row.map(({ label, icon }) => (
+                  // data-consultation: opens the consultation popup (ConsultationModal) to ask about this course
                   <a
                     key={label}
-                    href="#"
+                    href="#consultation"
+                    data-consultation
                     className="flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.05)] transition-colors hover:border-accent hover:text-accent xl:gap-[calc(0.9*var(--bu))] xl:rounded-[calc(0.55*var(--bu))] xl:px-[calc(1*var(--bu))] xl:py-[calc(0.85*var(--bu))] xl:text-[length:calc(1*var(--bu))]"
                   >
                     <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-accent xl:h-[calc(1.45*var(--bu))] xl:w-[calc(1.45*var(--bu))]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
