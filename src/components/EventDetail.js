@@ -4,9 +4,16 @@ import * as motion from "motion/react-client";
 import { fadeUp, fadeUpOnLoad, zoomIn } from "@/lib/motion";
 import { getHeadings } from "@/lib/markdown";
 import BlogContent from "@/components/BlogContent";
-import StudyAbroadCta from "@/components/StudyAbroadCta";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import HighlightText from "@/components/HighlightText";
+import HeroCustomCode from "@/components/HeroCustomCode";
+import EventSteps from "@/components/EventSteps";
+import EventAudience from "@/components/EventAudience";
+import EventCourses from "@/components/EventCourses";
+import EventDocuments from "@/components/EventDocuments";
+import EventSeats from "@/components/EventSeats";
+import EventForm from "@/components/EventForm";
+import { EVENT_FORM_ID } from "@/lib/eventDetail";
 
 // Event details page: hero (title, date, place, banner, "Register Now"), then the description and FAQs
 // with a sticky "Event Details" card beside them. event comes from getEventDetail (src/lib/eventDetail.js).
@@ -62,6 +69,15 @@ function Icon({ name, className = "h-5 w-5" }) {
 // it opens the consultation popup instead (data-consultation, see ConsultationModal).
 function RegisterButton({ event, className = "" }) {
   const style = `group inline-flex items-center justify-center gap-3 rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-accent/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-accent/35 ${className}`;
+  // The form on the page (formCode): scroll to it
+  if (event.form && !event.isPast) {
+    return (
+      <a href={`#${EVENT_FORM_ID}`} className={style}>
+        Register Now
+        {arrow}
+      </a>
+    );
+  }
   if (event.registerLink && !event.isPast) {
     return (
       <a href={event.registerLink} target="_blank" rel="noopener noreferrer" className={style}>
@@ -170,6 +186,121 @@ function Hero({ event }) {
   );
 }
 
+// The "customCode" banner from the CMS, with the breadcrumbs laid over its top edge (light text: the banners are dark)
+function CustomHero({ event }) {
+  return (
+    <div className="relative">
+      {/* On phones the banner's top edge is pushed down a little to leave room for the breadcrumbs.
+          "!" because the CMS CSS (not in a CSS layer) would otherwise win over Tailwind's classes. */}
+      <HeroCustomCode
+        {...event.customHero}
+        className={`${event.customHeroClass} block max-sm:[&>div:first-of-type]:pt-5!`}
+        label={event.title}
+      />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10">
+        <div className="mx-auto max-w-[1240px] px-5 pt-3 sm:px-6 sm:pt-4 [&_a]:pointer-events-auto">
+          {/* The banner's title is not a heading: the page keeps its <h1> for search engines and screen readers */}
+          <h1 className="sr-only">{event.title}</h1>
+          <Breadcrumbs dark items={[{ label: "Events", href: "/events" }, { label: event.title }]} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// The look of the registration form from the CMS (formCode): bold labels, tall rounded fields, an orange button.
+// :where() keeps these rules weaker than the form's own CSS, so a form that styles itself keeps its design.
+// Kept here (not in globals.css) so it reaches the page with the form.
+const FORM_CSS = `
+:where(.event-form-code) {
+  display: block;
+  font-size: 14px;
+  color: var(--color-ink);
+}
+/* Two fields to a row; the heading, the button and anything that is not a field take the whole row */
+:where(.event-form-code) :where(form) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 0.75rem;
+}
+:where(.event-form-code) :where(form > *:not(.ef-field)) {
+  grid-column: 1 / -1;
+}
+/* The form builder's own title and empty paragraphs: the card already has a title */
+:where(.event-form-code) :where(form > h1, form > h2, form > h3, form > p:empty) {
+  display: none;
+}
+/* The field sits at the bottom, so the boxes of a row line up when one label takes two lines */
+:where(.event-form-code) :where(.ef-field) {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+}
+:where(.event-form-code) :where(label) {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+:where(.event-form-code) :where(label em) {
+  font-style: normal;
+  color: var(--color-accent);
+}
+:where(.event-form-code) :where(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="hidden"]), select, textarea) {
+  width: 100%;
+  height: 2.6rem;
+  padding: 0 0.75rem;
+  border: 1px solid #dcdce4;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--color-ink);
+  font: inherit;
+  text-overflow: ellipsis;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+:where(.event-form-code) :where(textarea) {
+  height: auto;
+  min-height: 5rem;
+  padding: 0.6rem 0.75rem;
+  resize: vertical;
+}
+:where(.event-form-code) :where(input, select, textarea)::placeholder {
+  color: rgb(18 18 18 / 0.45);
+}
+:where(.event-form-code) :where(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgb(233 75 60 / 0.15);
+}
+:where(.event-form-code) :where(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--color-accent);
+}
+:where(.event-form-code) :where(button, input[type="submit"], input[type="button"]) {
+  width: 100%;
+  height: 2.9rem;
+  margin-top: 0.4rem;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--color-accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgb(233 75 60 / 0.25);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+:where(.event-form-code) :where(button em) {
+  font-style: normal;
+}
+:where(.event-form-code) :where(button, input[type="submit"], input[type="button"]):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px rgb(233 75 60 / 0.35);
+}
+`;
+
 // One row of the "Event Details" card
 function DetailRow({ icon, label, children }) {
   return (
@@ -221,31 +352,63 @@ function DetailsCard({ event }) {
   );
 }
 
-function Body({ event }) {
+// The description: its text, with the custom code written in the CMS (```<style>...``` blocks) drawn between it
+function Content({ event }) {
+  if (!event.parts.length) return <p className="text-sm leading-7 text-ink/75 sm:text-base">{event.shortDescription}</p>;
   const headings = getHeadings(event.content);
+  return event.parts.map((part, i) =>
+    part.code ? (
+      <HeroCustomCode key={i} {...part.code} className={`${event.customCodeClass} block [&:not(:first-child)]:mt-6`} label={event.title} />
+    ) : (
+      <div key={i} className="[&:not(:first-child)]:mt-6">
+        <BlogContent markdown={part.markdown} headings={headings} />
+      </div>
+    ),
+  );
+}
+
+function Body({ event }) {
   return (
     <section className="bg-[#f9f9f9] py-12 lg:py-16">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_340px] lg:gap-12 lg:px-8">
+      {/* With a form the sidebar is wider, so the form's fields have room */}
+      <div
+        className={`mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:gap-12 lg:px-8 ${
+          event.form ? "lg:grid-cols-[1fr_380px] xl:grid-cols-[1fr_440px]" : "lg:grid-cols-[1fr_340px]"
+        }`}
+      >
         <motion.div {...fadeUp()} className="min-w-0">
-          <h2 className="text-2xl font-semibold text-ink sm:text-3xl">
-            About this <span className="text-indigo">Event</span>
-          </h2>
-          <div className="mt-5 rounded-2xl bg-white p-6 shadow-sm sm:p-8">
-            {event.content ? (
-              <BlogContent markdown={event.content} headings={headings} />
-            ) : (
-              <p className="text-sm leading-7 text-ink/75 sm:text-base">{event.shortDescription}</p>
-            )}
-          </div>
+          {/* A description with custom code from the CMS brings its own design: it is shown as it is, without the
+              "About this Event" heading and the white box around it */}
+          {event.parts.some((part) => part.code) ? (
+            <Content event={event} />
+          ) : (
+            <>
+              <h2 className="text-2xl font-semibold text-ink sm:text-3xl">
+                About this <span className="text-indigo">Event</span>
+              </h2>
+              <div className="mt-5 rounded-2xl bg-white p-6 shadow-sm sm:p-8">
+                <Content event={event} />
+              </div>
+            </>
+          )}
         </motion.div>
 
+        {/* The registration form from the CMS (formCode) with the "Event Details" card under it, or only the card.
+            Only the card stays in view while scrolling: the form and the card together are taller than the screen. */}
         <aside className="min-w-0">
-          <div className="space-y-6 lg:sticky lg:top-28">
+          <div className={`space-y-6 ${event.form ? "" : "lg:sticky lg:top-28"}`}>
+            {event.form && (
+              <motion.div {...fadeUp(0.1)} id={EVENT_FORM_ID} className="scroll-mt-28 rounded-2xl border border-ink/10 bg-white p-6 shadow-[0_6px_20px_rgba(0,0,0,0.06)] sm:p-7">
+                <h2 className="text-xl font-bold text-indigo">
+                  Register for <span className="text-accent">FREE</span>
+                </h2>
+                <p className="mt-1 text-sm text-ink/60">Fill in your details to book your spot at this event.</p>
+                <style>{FORM_CSS}</style>
+                <EventForm {...event.form} className={`${event.formClass} mt-5 block`} />
+              </motion.div>
+            )}
             <motion.div {...fadeUp(0.1)}>
               <DetailsCard event={event} />
-            </motion.div>
-            <motion.div {...fadeUp(0.2)}>
-              <StudyAbroadCta />
             </motion.div>
           </div>
         </aside>
@@ -257,8 +420,18 @@ function Body({ event }) {
 export default function EventDetail({ event }) {
   return (
     <>
-      <Hero event={event} />
+      {/* The "customCode" banner from the CMS, or the usual hero */}
+      {event.customHero ? (
+        <CustomHero event={event} />
+      ) : (
+        <Hero event={event} />
+      )}
       <Body event={event} />
+      <EventCourses courses={event.courses} />
+      <EventDocuments />
+      <EventSteps />
+      <EventAudience />
+      <EventSeats />
     </>
   );
 }

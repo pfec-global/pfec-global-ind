@@ -1,6 +1,7 @@
 import { getFromStrapi, toImage } from "@/lib/strapi";
 import { getHomeSections } from "@/lib/homepage";
 import { faqToMarkdown, prepareBlogMarkdown, stripMarkdown } from "@/lib/blogMarkdown";
+import { prepareCustomCode } from "@/lib/customCode";
 
 // Event details page content from Strapi. Takes two calls:
 //   GET /api/events?filters[slug][$eq]=<slug>   -> the event's documentId
@@ -81,10 +82,72 @@ function blocksToMarkdown(blocks) {
 const descriptionMarkdown = (description) =>
   Array.isArray(description) ? blocksToMarkdown(description) : prepareBlogMarkdown(description);
 
+// HTML + CSS + JS written in the CMS, drawn as it is (see src/lib/customCode.js). Its CSS only reaches inside
+// the element with this class, so it cannot change the rest of the page.
+const CUSTOM_CODE_CLASS = "event-custom-code";
+const CUSTOM_HERO_CLASS = "event-custom-hero";
+// The "formCode" field: the registration form written in the CMS (HTML, CSS, JS), shown in the sidebar.
+// Plain form fields get the site's look from FORM_CSS in src/components/EventDetail.js; the form's own CSS wins.
+const FORM_CLASS = "event-form-code";
+// Form code copied from a form builder (such as Zoho) puts each <label> and its field side by side in the <form>,
+// with nothing around the pair. Each pair is wrapped in <div class="ef-field">, so the fields can be laid out two
+// to a row (see FORM_CSS in src/components/EventDetail.js). A field without a label is left as it is.
+const LABEL_AND_FIELD =
+  /(<label\b[\s\S]*?<\/label>)(\s*)(<select\b[\s\S]*?<\/select>|<textarea\b[\s\S]*?<\/textarea>|<input\b[^>]*>)/gi;
+const pairFields = (code) =>
+  code.replace(LABEL_AND_FIELD, (_, label, space, field) => `<div class="ef-field">${label}${space}${field}</div>`);
+
+// Where the form sits on the page: "Register" buttons and #register links scroll to it
+export const EVENT_FORM_ID = "event-form";
+
+// A ``` block of the description that holds a <style> or <script> tag is a piece of custom code (a designed
+// section copied in), not code to show: it is drawn as HTML, with its CSS and JS working.
+const CODE_FENCE = /```[\w-]*[ \t]*\n([\s\S]*?)```/g;
+const isCustomCode = (code) => /<(style|script)\b/i.test(code);
+
+// A link to "#register" in the custom code is the "Register" button, the same as "Register Now": it scrolls to the
+// form of the page (formCode), or opens the registration form (registrationUrl), or the consultation popup when the
+// event has neither or is over. registerLink is "#event-form", the form's address, or undefined.
+function linkRegister(code, registerLink) {
+  return code.replace(/<a\b([^>]*?)\shref=(["'])#register\2([^>]*)>/gi, (_, before, quote, after) => {
+    if (!registerLink) return `<a${before} href="#contact" data-consultation${after}>`;
+    if (registerLink.startsWith("#")) return `<a${before} href="${registerLink}"${after}>`;
+    return `<a${before} href="${registerLink.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer"${after}>`;
+  });
+}
+
+const customCode = (code, scope, registerLink) => prepareCustomCode(linkRegister(code, registerLink), `.${scope}`);
+
+// The description as a list of parts, in order: { markdown } for text and { code: { html, scripts } } for custom code
+function descriptionParts(description, registerLink) {
+  if (typeof description !== "string") return [{ markdown: descriptionMarkdown(description) }];
+  const parts = [];
+  let last = 0;
+  for (const match of description.matchAll(CODE_FENCE)) {
+    if (!isCustomCode(match[1])) continue;
+    parts.push({ markdown: prepareBlogMarkdown(description.slice(last, match.index)) });
+    parts.push({ code: customCode(match[1], CUSTOM_CODE_CLASS, registerLink) });
+    last = match.index + match[0].length;
+  }
+  parts.push({ markdown: prepareBlogMarkdown(description.slice(last)) });
+  return parts.filter((part) => part.code?.html || part.code?.scripts || part.markdown);
+}
+
 // Strapi event -> what the details page shows
 function toEventDetail(event) {
   const online = event.eventType === "online";
-  const description = descriptionMarkdown(event.description);
+  const registerLink = clean(event.registrationUrl);
+  const isPast = new Date(event.endDateTime || event.startDateTime).getTime() < Date.now();
+  const formCode = clean(event.formCode);
+  // Where "Register" leads while the event is still to come: the form on the page first, then the form's address
+  const registerTarget = isPast ? undefined : formCode ? `#${EVENT_FORM_ID}` : registerLink;
+  const parts = descriptionParts(event.description, registerTarget);
+  const description = parts
+    .map((part) => part.markdown)
+    .filter(Boolean)
+    .join("\n\n");
+  const faq = faqToMarkdown(event.faqs);
+  const heroCode = clean(event.customCode);
   const start = event.startDateTime;
   const end = event.endDateTime;
   const startTime = format(start, { hour: "numeric", minute: "2-digit", hour12: true });
@@ -113,7 +176,7 @@ function toEventDetail(event) {
     startsAt: start,
     endsAt: end,
     // Over once its end time (or its start time, when it has no end) has passed
-    isPast: new Date(end || start).getTime() < Date.now(),
+    isPast,
     venue: clean(event.venueName),
     city: clean(event.city),
     address,
@@ -123,14 +186,28 @@ function toEventDetail(event) {
       (address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : undefined),
     onlineLink: online ? clean(event.onlineLink) : undefined,
     // The registration form. Without one, "Register Now" opens the consultation popup instead.
-    registerLink: clean(event.registrationUrl),
+    registerLink,
     image: toImage(event.bannerImage, clean(event.title) ?? ""),
+    // The courses (Strapi "study areas") linked to the event, for "Popular Courses": { name, icon }
+    courses: (event.studyAreas ?? [])
+      .filter((area) => clean(area?.name))
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((area) => ({ name: area.name.trim(), icon: toImage(area.icon, "") })),
     countries: (event.countries ?? []).filter((country) => clean(country.name)).map((country) => ({
       name: country.name.trim(),
       href: country.slug ? `/${country.slug}` : undefined,
     })),
     // The description (markdown), followed by the FAQs as the last section - drawn as an accordion by BlogContent
-    content: [description, faqToMarkdown(event.faqs)].filter(Boolean).join("\n\n"),
+    content: [description, faq].filter(Boolean).join("\n\n"),
+    // The same, in order, with the custom code pieces of the description between the text
+    parts: [...parts, ...(faq ? [{ markdown: faq }] : [])],
+    // The "customCode" field: a banner designed in the CMS, shown instead of the usual hero
+    customHero: heroCode ? customCode(heroCode, CUSTOM_HERO_CLASS, registerTarget) : undefined,
+    // The "formCode" field: the registration form from the CMS, shown above the "Event Details" card
+    form: formCode ? prepareCustomCode(pairFields(formCode), `.${FORM_CLASS}`) : undefined,
+    customCodeClass: CUSTOM_CODE_CLASS,
+    customHeroClass: CUSTOM_HERO_CLASS,
+    formClass: FORM_CLASS,
     seo: event.seo ?? undefined,
   };
 }

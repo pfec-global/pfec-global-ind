@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getEventDetail, getEventSlugs } from "@/lib/eventDetail";
 import { toMetadata } from "@/lib/seo";
 import EventDetail from "@/components/EventDetail";
 import Contact from "@/components/Contact";
+import HomeTestimonials from "@/components/HomeTestimonials";
 
 // The page waits for Strapi on every visit while caching is switched off (CACHE_STRAPI in src/lib/strapi.js).
 // This tells Next.js that waiting is expected here. Remove it when caching is switched back on.
@@ -37,6 +39,10 @@ export default async function EventPage({ params }) {
   return (
     <>
       <EventDetail event={event} />
+      {/* The testimonials as the home page shows them (they load on their own, after the event) */}
+      <Suspense fallback={null}>
+        <HomeTestimonials />
+      </Suspense>
       <Contact />
     </>
   );

@@ -10,11 +10,9 @@ const arrow = (
 
 // One wide row of the events page: picture on the left, details on the right. Stacks on mobile.
 // The picture and the title open the event's details page (/events/<slug>).
-// "Register Now" opens the event's registration form (registrationUrl from Strapi) in a new tab,
-// or goes to the Contact form further down the page when the event has no form.
+// "View Details" opens the details page too; registering is done there.
 export default function EventListCard({ event }) {
   const details = `/events/${event.id}`;
-  const external = Boolean(event.registerLink);
   return (
     <article className="group grid overflow-hidden bg-white shadow-sm transition duration-300 hover:shadow-xl md:grid-cols-[2fr_3fr]">
       <Link href={details} tabIndex={-1} aria-hidden="true" className="relative block h-48 overflow-hidden md:h-full md:min-h-52">
@@ -63,15 +61,6 @@ export default function EventListCard({ event }) {
         </ul>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <Link
-            href={event.registerLink ?? "#contact"}
-            target={external ? "_blank" : undefined}
-            rel={external ? "noopener noreferrer" : undefined}
-            className="group/btn inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-accent/30"
-          >
-            Register Now
-            {arrow}
-          </Link>
           <Link
             href={details}
             className="group/btn inline-flex items-center gap-2 rounded-lg border border-accent px-4 py-2 text-sm font-semibold text-accent transition duration-300 hover:bg-accent hover:text-white"

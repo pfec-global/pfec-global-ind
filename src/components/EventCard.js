@@ -6,9 +6,10 @@ import HighlightText from "@/components/HighlightText";
 export default function EventCard({ event }) {
   return (
     <article
-      className="group snap-start overflow-hidden rounded-xl border border-black/5 bg-white shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+      className="group relative cursor-pointer snap-start overflow-hidden rounded-xl border border-black/5 bg-white shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-xl"
     >
-      <div className="relative h-32 overflow-hidden">
+      {/* 16:9, the shape of the event banners in Strapi, so the whole banner shows instead of a cropped strip */}
+      <div className="relative aspect-video overflow-hidden">
         {event.image ? (
           <Image
             src={event.image.src}
@@ -50,8 +51,13 @@ export default function EventCard({ event }) {
           </span>
           <h3 className="mt-2 font-semibold"><HighlightText text={event.title} /></h3>
           <p className="mt-1 line-clamp-3 text-xs text-ink/70">{event.description}</p>
-          <Link href="#" className="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-accent">
-            Register Now
+          {/* The event's details page (/events/<slug>); registering is done there.
+              Its ::after covers the whole card, so a click anywhere on the card opens the details page. */}
+          <Link
+            href={`/events/${event.id}`}
+            className="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-accent after:absolute after:inset-0 after:content-['']"
+          >
+            View Details
             <svg
               className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1.5"
               viewBox="0 0 24 24"

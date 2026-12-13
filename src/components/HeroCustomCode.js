@@ -10,7 +10,9 @@ import { useEffect, useRef } from "react";
 // - scripts are the <script> tags of the code. They run in the browser once the hero is on the page, one after the
 //   other in the order they were written (a script waits for the file of the one before it to load), at the end of
 //   the hero, so an embed that draws itself next to its script shows up inside it.
-export default function HeroCustomCode({ html, scripts }) {
+// Also used for custom code elsewhere (the event pages): className is then the scope its CSS was limited to,
+// and label names the section for screen readers.
+export default function HeroCustomCode({ html, scripts, className = "hero-custom-code", label = "Highlights" }) {
   const ref = useRef(null);
   // The scripts that already ran in this hero, so they run once even when React runs the effect twice (development)
   const ran = useRef(null);
@@ -22,7 +24,7 @@ export default function HeroCustomCode({ html, scripts }) {
     runScripts(scripts, box);
   }, [scripts]);
 
-  return <section ref={ref} aria-label="Highlights" className="hero-custom-code" dangerouslySetInnerHTML={{ __html: html }} />;
+  return <section ref={ref} aria-label={label} className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 async function runScripts(scripts, box) {

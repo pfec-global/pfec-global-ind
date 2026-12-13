@@ -65,6 +65,7 @@ export default function Footer({
       title: "Resources",
       links: [
         { label: "Blogs", href: "/blog" },
+        { label: "Events", href: "/events" },
         // { label: "Downloadable Content", href: "#" },
       ],
     },
