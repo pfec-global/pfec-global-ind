@@ -26,6 +26,7 @@ export const officeCountries = [
         socials: {
           facebook: "https://www.facebook.com/PFECGlobal.Kolkata/",
           instagram: "https://www.instagram.com/pfeckolkata/",
+          youtube: "https://www.youtube.com/@PFECGlobalIndia",
         },
       },
       {
@@ -36,6 +37,18 @@ export const officeCountries = [
         phone: "+91 79 4090 3800",
         socials: {
           facebook: "https://www.facebook.com/PFEC.Ahmedabad/",
+          instagram: "https://www.instagram.com/pfec_ahmedabad/",
+          youtube: "https://www.youtube.com/@PFECGlobalIndia",
+        },
+      },
+      {
+        city: "Pune",
+        address: "Regus Platinum Capital, 81/27 CTS 1340, N Main Rd, Mundhwa, Pune, Maharashtra – 411036",
+        phone: "+91 77788 49791",
+        socials: {
+          facebook: "https://www.facebook.com/p/PFEC-Global-Pune-61596851606437/",
+          instagram: "https://www.instagram.com/pfecglobalpune/",
+          youtube: "https://www.youtube.com/@PFECGlobalIndia",
         },
       },
     ],
