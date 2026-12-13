@@ -201,8 +201,8 @@ const readCookie = (name) => {
 // The utm_* values come from the cookies saved by the Zoho UTM tracking script (public/zoho-forms-utm-tracking.js),
 // so each lead records where the visitor came from - even when they arrived on another page of the site.
 // zf_referrer_name is the page the form was sent from, and zc_gad stays empty.
-// A visitor who came without UTM tags (no utm_source cookie) is recorded as web / organic, with the page the
-// form was sent from as the campaign.
+// A visitor who came without UTM tags (the saved source is this site's own address, or there is none) is recorded
+// as website / organic, with the page the form was sent from as the campaign.
 export function prepareLeadForm(form, { mobile }) {
   if (!LEAD_FORM_URL) {
     console.error("Lead form: NEXT_PUBLIC_ZOHO_LEAD_FORM_URL is not set in .env, so the form cannot be sent.");
@@ -217,7 +217,11 @@ export function prepareLeadForm(form, { mobile }) {
   set("zf_referrer_name", pageUrl);
   set("zf_redirect_url", REDIRECT_URL || `${window.location.origin}${THANK_YOU_PATH}`);
   set("zc_gad", "");
-  const utm = readCookie("utm_source")
+  // Without UTM tags in the address, the Zoho script saves this site's own address as the source (e.g.
+  // "pfecglobal.in", medium "referral"): that is not a real source, so the website / organic values are used instead
+  const savedSource = readCookie("utm_source");
+  const hasRealSource = savedSource && savedSource !== window.location.host;
+  const utm = hasRealSource
     ? Object.fromEntries(UTM_FIELDS.map((name) => [name, readCookie(name)]))
     : { utm_source: "website", utm_medium: "organic", utm_campaign: pageUrl, utm_term: "", utm_content: "" };
   UTM_FIELDS.forEach((name) => set(name, utm[name]));
