@@ -110,5 +110,8 @@ export default function useLeadForm() {
     setSending(true);
   };
 
-  return { idOf, values, errorOf, bind, bindCheckbox, onSubmit, sending, sendError };
+  // The mobile number as it is sent to Zoho, for the form's hidden mobile field
+  const mobile = values[PHONE] ? `${INDIA_CODE}${values[PHONE]}` : "";
+
+  return { idOf, values, mobile, errorOf, bind, bindCheckbox, onSubmit, sending, sendError };
 }

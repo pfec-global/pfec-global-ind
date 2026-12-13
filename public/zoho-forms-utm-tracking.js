@@ -282,12 +282,13 @@ ZFAdvLead.prototype.zfautm_jsEmbedSprt = function ( id ) {
 };
 var zfutm_zfAdvLead = new ZFAdvLead();
 zfutm_zfAdvLead.zfautm_ini();
+// Changed from Zoho's code: zfautm_DHtmlSprt() (which copies the cookies into the utm_* fields of HTML forms on the
+// page) is not called. This site fills those fields itself, from the same cookies, in src/lib/leadForm.js
+// (leadTrackingValues) - and Zoho's copy would overwrite them, e.g. with this site's own address as the source.
 if( document.readyState == "complete" ){
     zfutm_zfAdvLead.zfautm_iframeSprt();
-    zfutm_zfAdvLead.zfautm_DHtmlSprt();
 } else {
   window.addEventListener('load', function (){
         zfutm_zfAdvLead.zfautm_iframeSprt();
-        zfutm_zfAdvLead.zfautm_DHtmlSprt();
   }, false);
 }

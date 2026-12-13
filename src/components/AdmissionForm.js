@@ -35,7 +35,7 @@ function Field({ id, label, error, className = "", children }) {
 }
 
 export default function AdmissionForm() {
-  const { idOf, errorOf, bind, bindCheckbox, onSubmit, sending, sendError } = useLeadForm();
+  const { idOf, mobile, errorOf, bind, bindCheckbox, onSubmit, sending, sendError } = useLeadForm();
 
   const textField = (key, label, props, className) => (
     <Field id={idOf(key)} label={label} error={errorOf(key)} className={className}>
@@ -68,7 +68,7 @@ export default function AdmissionForm() {
       </p>
 
       <form {...leadFormProps} onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-x-4 gap-y-3 @sm:grid-cols-2">
-        <LeadFormHiddenFields />
+        <LeadFormHiddenFields mobile={mobile} />
 
         {textField(NAME, "Full Name", { placeholder: "Enter your full name", autoComplete: "name" }, "@sm:col-span-2")}
         {textField(EMAIL, "Email", { type: "email", placeholder: "you@example.com", autoComplete: "email" })}

@@ -33,7 +33,7 @@ function Field({ id, label, error, className = "", children }) {
 }
 
 export default function ConsultationForm() {
-  const { idOf, errorOf, bind, bindCheckbox, onSubmit, sending, sendError } = useLeadForm();
+  const { idOf, mobile, errorOf, bind, bindCheckbox, onSubmit, sending, sendError } = useLeadForm();
 
   const textField = (key, label, props, className) => (
     <Field id={idOf(key)} label={label} error={errorOf(key)} className={className}>
@@ -65,7 +65,7 @@ export default function ConsultationForm() {
       noValidate
       className="w-full min-w-0 rounded-2xl bg-white p-4 shadow-[0_10px_40px_rgba(0,0,0,0.25)] sm:p-7 xl:rounded-[calc(1.25*var(--bu))] xl:p-[calc(1.75*var(--bu))]"
     >
-      <LeadFormHiddenFields />
+      <LeadFormHiddenFields mobile={mobile} />
 
       <h2 className="text-lg font-bold text-accent sm:text-xl xl:text-[length:calc(1.35*var(--bu))]">
         Book a Free Consultation with PFEC Global

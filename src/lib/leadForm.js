@@ -8,6 +8,7 @@
 // They must stay exactly as Zoho has them, and each option must be written exactly as in Zoho (same spelling,
 // apostrophes and dashes), or Zoho saves the answer empty.
 
+import { useSyncExternalStore } from "react";
 import { builtInFlag } from "@/data/flags";
 
 // Where the answers are posted: the form's "htmlRecords/submit" address, from Zoho Forms > Share > Embed > HTML.
@@ -170,20 +171,9 @@ export const leadFormProps = {
   encType: "multipart/form-data",
 };
 
-// Hidden fields of Zoho's embed code. Their values are filled in by prepareLeadForm() just before sending.
+// Hidden fields of Zoho's embed code
 const UTM_FIELDS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
 const HIDDEN_FIELDS = ["zf_referrer_name", "zf_redirect_url", "zc_gad", ...UTM_FIELDS];
-
-export function LeadFormHiddenFields() {
-  return (
-    <>
-      {HIDDEN_FIELDS.map((name) => (
-        <input key={name} type="hidden" name={name} defaultValue="" />
-      ))}
-      <input type="hidden" name={leadFields.mobile} defaultValue="" />
-    </>
-  );
-}
 
 const readCookie = (name) => {
   const pair = document.cookie.split("; ").find((cookie) => cookie.startsWith(`${name}=`));
@@ -195,14 +185,65 @@ const readCookie = (name) => {
   }
 };
 
-// Call from the form's onSubmit once the answers are valid. Fills the hidden fields and returns true if the
-// form can be sent; false (and logs why) when the Zoho address is missing from .env.
+// The values of the hidden tracking fields for this visit: { zf_referrer_name, zf_redirect_url, zc_gad, utm_* }.
+// Browser only.
+//   zf_referrer_name: the page the form is on, e.g. https://pfecglobal.in/contact-us/
+//   zc_gad: empty
+//   utm_*: from the page address when it has UTM tags; otherwise from the cookies saved by the Zoho UTM tracking script
+//     (public/zoho-forms-utm-tracking.js), so a lead keeps its source even when the visitor arrived on another page.
+//     Without UTM tags the Zoho script saves this site's own address as the source (e.g. "pfecglobal.in", medium
+//     "referral"): that is not a real source, so the lead is then recorded as website / organic, with the page as
+//     the campaign.
+//   zf_redirect_url: the thank-you page (NEXT_PUBLIC_ZOHO_LEAD_FORM_REDIRECT_URL, or /thank-you/), with the same UTM
+//     values in its address (empty ones left out), e.g. /thank-you/?utm_source=facebook&utm_medium=cpc
+export function leadTrackingValues() {
+  const pageUrl = `${window.location.origin}${window.location.pathname}`;
+  const params = new URLSearchParams(window.location.search);
+  const savedSource = readCookie("utm_source");
+  let utm;
+  if (UTM_FIELDS.some((name) => params.get(name))) {
+    utm = Object.fromEntries(UTM_FIELDS.map((name) => [name, params.get(name) ?? ""]));
+  } else if (savedSource && savedSource !== window.location.host) {
+    utm = Object.fromEntries(UTM_FIELDS.map((name) => [name, readCookie(name)]));
+  } else {
+    utm = { utm_source: "website", utm_medium: "organic", utm_campaign: pageUrl, utm_term: "", utm_content: "" };
+  }
+  const thankYou = new URL(REDIRECT_URL || THANK_YOU_PATH, window.location.origin);
+  UTM_FIELDS.forEach((name) => utm[name] && thankYou.searchParams.set(name, utm[name]));
+  return { zf_referrer_name: pageUrl, zf_redirect_url: thankYou.href, zc_gad: "", ...utm };
+}
+
+// The tracking values for LeadFormHiddenFields. useSyncExternalStore needs the same object back while nothing
+// changed, so they are worked out again only when the page address or the cookies change.
+let trackingCache = { key: null, values: null };
+function trackingSnapshot() {
+  const key = `${window.location.href}|${document.cookie}`;
+  if (trackingCache.key !== key) trackingCache = { key, values: leadTrackingValues() };
+  return trackingCache.values;
+}
+const noTracking = {};
+const emptyTracking = () => noTracking;
+const noSubscribe = () => () => {};
+
+// The hidden fields of the form, filled in as soon as the form is on the page (so they can be seen in the browser's
+// developer tools) and again just before sending (prepareLeadForm).
+//   mobile: the full mobile number with its country code, or "" while it is not typed yet
+export function LeadFormHiddenFields({ mobile = "" }) {
+  // Empty on the server (the values need the page address and cookies), then the real values in the browser
+  const tracking = useSyncExternalStore(noSubscribe, trackingSnapshot, emptyTracking);
+  return (
+    <>
+      {HIDDEN_FIELDS.map((name) => (
+        <input key={name} type="hidden" name={name} value={tracking[name] ?? ""} />
+      ))}
+      <input type="hidden" name={leadFields.mobile} value={mobile} />
+    </>
+  );
+}
+
+// Call from the form's onSubmit once the answers are valid. Fills the hidden fields once more, with the latest
+// values, and returns true if the form can be sent; false (and logs why) when the Zoho address is missing from .env.
 //   mobile: the full mobile number with its country code
-// The utm_* values come from the cookies saved by the Zoho UTM tracking script (public/zoho-forms-utm-tracking.js),
-// so each lead records where the visitor came from - even when they arrived on another page of the site.
-// zf_referrer_name is the page the form was sent from, and zc_gad stays empty.
-// A visitor who came without UTM tags (the saved source is this site's own address, or there is none) is recorded
-// as website / organic, with the page the form was sent from as the campaign.
 export function prepareLeadForm(form, { mobile }) {
   if (!LEAD_FORM_URL) {
     console.error("Lead form: NEXT_PUBLIC_ZOHO_LEAD_FORM_URL is not set in .env, so the form cannot be sent.");
@@ -212,23 +253,7 @@ export function prepareLeadForm(form, { mobile }) {
     if (form.elements[name]) form.elements[name].value = value;
   };
   set(leadFields.mobile, mobile);
-  // The page the form was sent from, e.g. https://pfecglobal.in/contact-us/
-  const pageUrl = `${window.location.origin}${window.location.pathname}`;
-  set("zf_referrer_name", pageUrl);
-  set("zc_gad", "");
-  // Without UTM tags in the address, the Zoho script saves this site's own address as the source (e.g.
-  // "pfecglobal.in", medium "referral"): that is not a real source, so the website / organic values are used instead
-  const savedSource = readCookie("utm_source");
-  const hasRealSource = savedSource && savedSource !== window.location.host;
-  const utm = hasRealSource
-    ? Object.fromEntries(UTM_FIELDS.map((name) => [name, readCookie(name)]))
-    : { utm_source: "website", utm_medium: "organic", utm_campaign: pageUrl, utm_term: "", utm_content: "" };
-  UTM_FIELDS.forEach((name) => set(name, utm[name]));
-  // The thank-you page Zoho sends the visitor to, with the same UTM values in its address (the empty ones left out),
-  // e.g. /thank-you/?utm_source=facebook&utm_medium=cpc&utm_campaign=pune_launch - so tracking tools see them
-  const thankYou = new URL(REDIRECT_URL || THANK_YOU_PATH, window.location.origin);
-  UTM_FIELDS.forEach((name) => utm[name] && thankYou.searchParams.set(name, utm[name]));
-  set("zf_redirect_url", thankYou.href);
+  Object.entries(leadTrackingValues()).forEach(([name, value]) => set(name, value));
   markLeadSent();
   return true;
 }
