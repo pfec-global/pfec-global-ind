@@ -4,6 +4,39 @@
 
 export const branches = {
   ahmedabad: {
+    // The student stories of this branch (photos in public/images/testimonial/ahmedabad/); see src/components/branch/Testimonials.js
+    testimonials: [
+      {
+        photo: "/images/testimonial/ahmedabad/Abdul_Deriya.png",
+        photoClass: "object-center",
+        quote:
+          "My name is Abdul Deriya, and I recently received my Dubai student visa. I would like to give special thanks to PFEC Global for supporting me throughout the entire process, from counselling to visa approval. I visited many local consultancies, but I did not receive the proper guidance I was looking for. am very satisfied with the support and professionalism of the PFEC counsellor team.",
+        name: "Abdul Deriya",
+        course: "Manipal Academy of Higher Education - Dubai Campus",
+      },
+      {
+        photo: "/images/testimonial/ahmedabad/HITAKSHI_VISHAL_MALHOTRA.png",
+        photoClass: "object-top origin-top scale-[1.35]",
+        quote: "Grateful for the smooth guidance and constant support throughout my study abroad process.",
+        name: "Hitakshi Vishal Malhotra",
+        course: "La Trobe University | Master of Business Analytics\nFeb 26 Intake | 20% Scholarship",
+      },
+      {
+        photo: "/images/testimonial/ahmedabad/Vishwa_Patel.png",
+        photoClass: "object-top origin-top scale-[1.15]",
+        quote:
+          "I am extremely grateful to PFEC global for their constant help and support throughout my Australian student visa process. From the very beginning, they handled everything with great care, professionalism, and genuine concern for my future. They patiently guided me through each step, clarified all my doubts, and ensured that every document was accurate and submitted on time. What truly stood out was their availability and willingness to help, which made the entire process stress-free and smooth.",
+        name: "Vishwa Patel",
+      },
+      {
+        photo: "/images/testimonial/ahmedabad/Franjo_Pious.png",
+        photoClass: "object-top origin-top scale-[1.15]",
+        quote:
+          "I successfully received my German student visa and also got admission for my Master's course. All thanks to PFEC Global for their excellent support throughout the entire process.\n\nA special thank you to Jolly Ma'am, who was extremely supportive and helped me at every step—from counselling and university selection to documentation and visa application. The process was smooth and well-guided.\n\nThank you so much, PFEC Global! Highly recommended.",
+        name: "Franjo Pious",
+        course: "Chemnitz University of Technology",
+      },
+    ],
     city: "Ahmedabad",
     region: "Gujarat",
     language: "Gujarati",
@@ -36,6 +69,34 @@ export const branches = {
   },
 
   kolkata: {
+    // The student stories of this branch (photos in public/images/testimonial/ahmedabad/kolkata/); see src/components/branch/Testimonials.js
+    testimonials: [
+      {
+        photo: "/images/testimonial/ahmedabad/kolkata/Zinnia_chand.png",
+        photoClass: "object-[center_40%]",
+        quote:
+          "I had an absolutely wonderful experience with PFEC Global throughout my UK university application and student visa journey. From the very beginning, the team guided me through every step, right from filling out my university applications and helping me narrow down the best options to completing the entire CAS process. A special mention to my counselor, who was my constant support system throughout this journey. Honestly, without her guidance and support, I would have felt completely lost.",
+        name: "Zinnia Chand",
+        course: "UK",
+      },
+      {
+        // Cropped from the top: the bottom of the photo has a name printed on it
+        photo: "/images/testimonial/ahmedabad/kolkata/Asmi_Kaur_Mallik.png",
+        photoClass: "object-top origin-top scale-[1.2]",
+        quote:
+          "I absolutely recommend PFEC Global to anyone looking to study outside India. My counselor has been very helpful. His expertise, professionalism and support has helped me get my visa within 24 hours.\n\nThe facilities are top-notch, and the environment has been extremely friendly.\n\nI’m truly grateful, thank you so much.",
+        name: "Asmi Kaur Mallik",
+        course: "Deakin University | Australia\n20% Scholarship",
+      },
+      {
+        photo: "/images/testimonial/ahmedabad/kolkata/SUTANU_MAITI.png",
+        photoClass: "object-top",
+        quote:
+          "I am going to the University of Dundee, Scotland, for my master’s in the January 2026 intake. Throughout this process, they helped me a lot. Special thanks to the entire PFEC Global team. I received my UK student visa within 3 days!",
+        name: "Sutanu Maiti",
+        course: "University of Dundee | Scotland\nJanuary 2026 Intake",
+      },
+    ],
     city: "Kolkata",
     region: "West Bengal",
     language: "Bengali",
@@ -65,6 +126,8 @@ export const branches = {
   },
 
   pune: {
+    // No student testimonials section on this page (set to true to hide it on any branch)
+    hideTestimonials: true,
     city: "Pune",
     region: "Maharashtra",
     language: "Marathi",

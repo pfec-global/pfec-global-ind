@@ -1,5 +1,6 @@
 import { getFromStrapi } from "@/lib/strapi";
 import { eventCard, getHomeSections } from "@/lib/homepage";
+import { eventHref } from "@/lib/eventHref";
 
 // Same-day events end up side by side: [{ date: "24 Nov", year: "2026", events }], earliest day first.
 export function groupByDate(events) {
@@ -12,15 +13,17 @@ export function groupByDate(events) {
   return [...groups.values()];
 }
 
-// The home page only sends a few fields of each event, without its registration form link (registrationUrl).
-// So each of those events is looked up on its own (GET /api/events/<documentId>) to add the link.
-// If a lookup fails the event is still shown; its "Register Now" then goes to the contact form.
-async function withRegisterLinks(items) {
+// Strapi's events list (GET /api/events) leaves out the registration link (registrationUrl), and so does the home
+// page; only a single event (GET /api/events/<documentId>) has it. So each event is looked up on its own to add it.
+// If a lookup fails the event is still shown; its card then opens the details page.
+export async function withRegisterLinks(items) {
+  if (!items?.length) return items;
   return Promise.all(
     items.map(async (item) => {
       if (item.registerLink || !item.documentId) return item;
       const response = await getFromStrapi(`events/${item.documentId}`, "events");
-      return response?.data ? { ...item, registerLink: eventCard(response.data).registerLink } : item;
+      const registerLink = response?.data ? eventCard(response.data).registerLink : undefined;
+      return registerLink ? { ...item, registerLink } : item;
     }),
   );
 }
@@ -30,8 +33,7 @@ async function withRegisterLinks(items) {
 export async function getEventGroups() {
   const response = await getFromStrapi("events?populate=*&pagination[pageSize]=100", "events");
   const events = Array.isArray(response?.data) ? response.data : [];
-  const items =
-    events.length > 0 ? events.map(eventCard) : await withRegisterLinks((await getHomeSections()).events?.items ?? []);
+  const items = await withRegisterLinks(events.length > 0 ? events.map(eventCard) : ((await getHomeSections()).events?.items ?? []));
   return groupByDate(items);
 }
 
@@ -80,14 +82,14 @@ export async function getUpcomingEvents(now, limit = 10) {
 
   const byStart = items.filter((item) => validDate(item.startsAt)).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const upcoming = byStart.filter((item) => validDate(item.startsAt) >= now);
-  const chosen = upcoming.length > 0 ? upcoming : byStart.reverse();
+  const chosen = await withRegisterLinks((upcoming.length > 0 ? upcoming : byStart.reverse()).slice(0, limit));
 
-  return chosen.slice(0, limit).map((item) => ({
+  return chosen.map((item) => ({
     id: item.id ?? item.documentId ?? item.title,
     title: item.title,
     date: dateLine(item.startsAt, item.endsAt),
     venue: item.location || item.type,
     image: item.image ?? null,
-    href: item.id ? `/events/${item.id}/` : "/events/",
+    href: eventHref(item),
   }));
 }

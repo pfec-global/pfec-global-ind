@@ -1,6 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
 import HighlightText from "@/components/HighlightText";
+import { eventHref } from "@/lib/eventHref";
+import EventLink from "@/components/EventLink";
+
 
 const arrow = (
   <svg className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -9,13 +11,13 @@ const arrow = (
 );
 
 // One wide row of the events page: picture on the left, details on the right. Stacks on mobile.
-// The picture and the title open the event's details page (/events/<slug>).
-// "View Details" opens the details page too; registering is done there.
+// The picture, the title and "View Details" open the event's registration page (registrationUrl),
+// or its details page (/events/<slug>/) when it has none (see eventHref).
 export default function EventListCard({ event }) {
-  const details = `/events/${event.id}`;
+  const details = eventHref(event);
   return (
     <article className="group grid overflow-hidden bg-white shadow-sm transition duration-300 hover:shadow-xl md:grid-cols-[2fr_3fr]">
-      <Link href={details} tabIndex={-1} aria-hidden="true" className="relative block h-48 overflow-hidden md:h-full md:min-h-52">
+      <EventLink href={details} tabIndex={-1} aria-hidden="true" className="relative block h-48 overflow-hidden md:h-full md:min-h-52">
         {event.image ? (
           <Image
             src={event.image.src}
@@ -30,14 +32,14 @@ export default function EventListCard({ event }) {
             Image
           </div>
         )}
-      </Link>
+      </EventLink>
 
       <div className="flex flex-col justify-center p-5 lg:px-8">
         <span className="w-fit rounded bg-accent/10 px-2 py-1 text-[10px] font-medium text-accent">{event.type}</span>
         <h3 className="mt-2 text-lg font-semibold text-accent lg:text-xl">
-          <Link href={details} className="transition hover:text-indigo">
+          <EventLink href={details} className="transition hover:text-indigo">
             <HighlightText text={event.title} />
-          </Link>
+          </EventLink>
         </h3>
         <p className="mt-2 text-sm text-ink/70">{event.description}</p>
 
@@ -61,13 +63,13 @@ export default function EventListCard({ event }) {
         </ul>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <Link
+          <EventLink
             href={details}
             className="group/btn inline-flex items-center gap-2 rounded-lg border border-accent px-4 py-2 text-sm font-semibold text-accent transition duration-300 hover:bg-accent hover:text-white"
           >
             View Details
             {arrow}
-          </Link>
+          </EventLink>
         </div>
       </div>
     </article>

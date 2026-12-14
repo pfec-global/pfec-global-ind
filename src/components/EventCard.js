@@ -1,6 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
 import HighlightText from "@/components/HighlightText";
+import { eventHref } from "@/lib/eventHref";
+import EventLink from "@/components/EventLink";
+
 
 // One event card of the home page slider.
 export default function EventCard({ event }) {
@@ -51,10 +53,10 @@ export default function EventCard({ event }) {
           </span>
           <h3 className="mt-2 font-semibold"><HighlightText text={event.title} /></h3>
           <p className="mt-1 line-clamp-3 text-xs text-ink/70">{event.description}</p>
-          {/* The event's details page (/events/<slug>); registering is done there.
-              Its ::after covers the whole card, so a click anywhere on the card opens the details page. */}
-          <Link
-            href={`/events/${event.id}`}
+          {/* The event's registration page (registrationUrl), or its details page when it has none (see eventHref).
+              Its ::after covers the whole card, so a click anywhere on the card opens it. */}
+          <EventLink
+            href={eventHref(event)}
             className="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-accent after:absolute after:inset-0 after:content-['']"
           >
             View Details
@@ -67,7 +69,7 @@ export default function EventCard({ event }) {
             >
               <path d="M4 12h16m-6-6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-          </Link>
+          </EventLink>
         </div>
       </div>
     </article>

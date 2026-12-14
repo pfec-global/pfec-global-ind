@@ -14,11 +14,11 @@ import { serviceItems } from "@/data/services";
 import HighlightText from "@/components/HighlightText";
 
 const services = [
-  { title: "University Admission Assistance", href: "/admission-support", Icon: FaBuildingColumns, color: "bg-sky-100 text-sky-500" },
+  { title: "Admission Support", href: "/admission-support", Icon: FaBuildingColumns, color: "bg-sky-100 text-sky-500" },
   { title: "Scholarship Guidance", href: "/scholarships", Icon: FaHandHoldingDollar, color: "bg-red-100 text-red-500" },
-  { title: "Student Visa Assistance", href: "/visa-services", Icon: FaPlane, color: "bg-lime-100 text-lime-600" },
-  { title: "Health Insurance Assistance", href: "/health-insurance", Icon: FaBriefcaseMedical, color: "bg-amber-100 text-amber-500" },
-  { title: "Student Accommodation Assistance", href: "/student-accommodations", Icon: FaHouse, color: "bg-indigo-100 text-indigo-600" },
+  { title: "Visa Services", href: "/visa-services", Icon: FaPlane, color: "bg-lime-100 text-lime-600" },
+  { title: "Health Insurance", href: "/health-insurance", Icon: FaBriefcaseMedical, color: "bg-amber-100 text-amber-500" },
+  { title: "Student Accommodation", href: "/student-accommodations", Icon: FaHouse, color: "bg-indigo-100 text-indigo-600" },
   { title: "IELTS & PTE Coaching Classes", href: "/contact-us", Icon: FaClipboardCheck, color: "bg-emerald-100 text-emerald-600" },
 ];
 
@@ -73,13 +73,13 @@ export function ServiceCards({ items, large = false }) {
 }
 
 // One card for every service that has its own page (the "Our Services" menu, src/data/services.js), linked to it.
-// Also used by the services page. cmsItems (optional, from Strapi) lend their title and picture to the card
-// that links to the same page.
+// Also used by the services page. cmsItems (optional, from Strapi) lend their picture to the card that links to
+// the same page; the name is always the menu's, so the cards and the menu never disagree.
 export function activeServiceCards(cmsItems) {
   return serviceItems.map(({ label, href }) => ({
     ...services.find((service) => service.href === href),
-    title: label,
     ...cmsItems?.find((item) => item.href === href),
+    title: label,
   }));
 }
 

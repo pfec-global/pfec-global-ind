@@ -7,6 +7,7 @@ import NavbarWithCms from "@/components/NavbarWithCms";
 import Footer from "@/components/Footer";
 import FooterWithCms from "@/components/FooterWithCms";
 import ConsultationModal from "@/components/ConsultationModal";
+import ReviewToast from "@/components/ReviewToast";
 import NavigationProgress from "@/components/NavigationProgress";
 import "./globals.css";
 
@@ -78,6 +79,8 @@ export default function RootLayout({ children }) {
           </Suspense>
           {/* Popup with the registration form - opens from any "Book a FREE Consultation" button */}
           <ConsultationModal />
+          {/* A random student review slides into the bottom-left corner now and then (src/data/reviews.js) */}
+          <ReviewToast />
         </MotionConfig>
         {/* Zoho Forms UTM tracking, on every page: remembers where the visitor came from (utm_source, utm_medium, ...)
             and passes it to Zoho Forms forms, so each lead shows its traffic source. The code is in public/. */}

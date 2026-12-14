@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FaAward, FaNewspaper, FaUsers } from "react-icons/fa6";
+import { FaAward, FaCalendarDays, FaNewspaper, FaUsers } from "react-icons/fa6";
 import { destinations, scholarships } from "@/data/countries";
 import { serviceItems } from "@/data/services";
 
@@ -13,18 +13,22 @@ const aboutItems = [
   { label: "Our Leadership Team", href: "/our-leadership-team", Icon: FaUsers },
 ];
 
-const resourceItems = [{ label: "Blog", href: "/blog", Icon: FaNewspaper }];
+const resourceItems = [
+  { label: "Blog", href: "/blog", Icon: FaNewspaper },
+  { label: "Events", href: "/events", Icon: FaCalendarDays },
+];
 
 // items (optional) is the dropdown of a link: it opens on hover on desktop and on tap in the mobile menu.
-// section (optional) is the start of the URLs that belong to the link, used to highlight it on its inner pages.
+// section (optional) is the start of the URLs that belong to the link (one, or a list), used to highlight it on its inner pages.
 // A link is also highlighted on the pages of its dropdown. href "#" means the link only opens its dropdown.
 // destinationItems and scholarshipItems are the lines of the two dropdowns: { label, href, flag }
 const buildLinks = (destinationItems, scholarshipItems) => [
   { label: "About us", href: "/about-pfec-global", items: aboutItems },
   { label: "Destination", href: "/destination-page", items: destinationItems },
   { label: "Our Services", href: "/service-archive-page", items: serviceItems },
-  // Resources opens the blog list page (its dropdown still opens on hover); blog posts (/blog/<post>/) also highlight it
-  { label: "Resources", href: "/blog", section: "/blog", items: resourceItems },
+  // Resources opens the blog list page (its dropdown still opens on hover); blog posts (/blog/<post>/) and event
+  // pages (/events/<event>/) also highlight it
+  { label: "Resources", href: "/blog", section: ["/blog", "/events"], items: resourceItems },
   { label: "Scholarships", href: "/scholarships", section: "/scholarships", items: scholarshipItems },
   { label: "Contact us", href: "/contact-us" },
 ];
@@ -62,7 +66,7 @@ export default function Navbar({ destinationItems = destinations, scholarshipIte
   const activeText = light ? "text-accent-text" : "text-accent";
   const isActive = (link) =>
     pathname === link.href ||
-    (link.section && pathname.startsWith(link.section)) ||
+    [link.section ?? []].flat().some((start) => pathname.startsWith(start)) ||
     Boolean(link.items?.some((item) => pathname === item.href));
 
   // Track scroll: progress bar (0 to 1) and whether to switch to the white navbar

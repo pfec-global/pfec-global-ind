@@ -67,9 +67,13 @@ export default function BranchPage({ branch }) {
             <BranchEvents />
           </Reveal>
         </Suspense>
-        <Reveal>
-          <Testimonials />
-        </Reveal>
+        {/* hideTestimonials in src/data/branches.js leaves this section out (Pune); testimonials there are the
+            branch's own (Ahmedabad), the others show the built-in ones */}
+        {!branch.hideTestimonials && (
+          <Reveal>
+            <Testimonials items={branch.testimonials} />
+          </Reveal>
+        )}
         <Reveal>
           <Location branch={branch} />
         </Reveal>

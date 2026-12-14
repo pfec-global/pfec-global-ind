@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import EventLink from "@/components/EventLink";
 import useLoopSlider from "./useLoopSlider";
 import HighlightText, { plainText } from "@/components/HighlightText";
 
@@ -48,10 +48,13 @@ function Arrow({ label, onClick, flip }) {
 }
 
 // The upcoming events from Strapi, given by BranchEvents.js: [{ id, title, date, venue, image, href }].
-// image is { src, alt } or null (a placeholder is drawn); href is the event's own page.
+// image is { src, alt } or null (a placeholder is drawn); href is the event's registration page (new tab) or its own page.
 export default function Events({ events }) {
   const count = events.length;
-  // The list is rendered twice so the track can loop without a visible jump.
+  // The list is rendered twice so the track can loop without a visible jump. A single event is not a slider:
+  // it is shown once, without arrows, autoplay or dragging (otherwise its copy would show next to it).
+  const loop = count > 1;
+  const slides = loop ? [...events, ...events] : events;
   const {
     animate,
     trackStyle,
@@ -60,7 +63,7 @@ export default function Events({ events }) {
     prev,
     handleTransitionEnd,
     setPaused,
-  } = useLoopSlider(count, AUTOPLAY_MS);
+  } = useLoopSlider(count, loop ? AUTOPLAY_MS : 0);
 
   return (
     <section id="events" className="overflow-hidden bg-[#f8f8f8]">
@@ -91,10 +94,12 @@ export default function Events({ events }) {
             dreams into reality.
           </p>
 
-          <div className="mt-6 flex gap-2 xl:mt-[calc(2.6*var(--bu))]">
-            <Arrow label="Previous event" onClick={prev} />
-            <Arrow label="Next event" onClick={next} flip />
-          </div>
+          {loop && (
+            <div className="mt-6 flex gap-2 xl:mt-[calc(2.6*var(--bu))]">
+              <Arrow label="Previous event" onClick={prev} />
+              <Arrow label="Next event" onClick={next} flip />
+            </div>
+          )}
         </div>
 
         {/* Clips cards at the left edge so they never slide over the text column;
@@ -104,19 +109,19 @@ export default function Events({ events }) {
             onTransitionEnd={handleTransitionEnd}
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
-            {...dragProps}
+            {...(loop ? dragProps : {})}
             style={trackStyle}
-            className={`flex cursor-grab touch-pan-y select-none gap-4 active:cursor-grabbing [--step:calc(18*var(--bu))] sm:[--step:calc(21*var(--bu))] xl:gap-[calc(1.45*var(--bu))] xl:[--step:calc(25.05*var(--bu))] ${
+            className={`flex gap-4 ${loop ? "cursor-grab touch-pan-y select-none active:cursor-grabbing" : ""} [--step:calc(18*var(--bu))] sm:[--step:calc(21*var(--bu))] xl:gap-[calc(1.45*var(--bu))] xl:[--step:calc(25.05*var(--bu))] ${
               animate ? "transition-transform duration-700 ease-out" : ""
             }`}
           >
-            {[...events, ...events].map(({ id, title, date, venue, image, href }, i) => (
+            {slides.map(({ id, title, date, venue, image, href }, i) => (
               <li
                 key={`${id}-${i}`}
                 aria-hidden={i >= count}
                 className="group w-[calc(17*var(--bu))] shrink-0 overflow-hidden rounded-xl bg-white shadow-[0_4px_18px_rgba(0,0,0,0.07)] sm:w-[calc(20*var(--bu))] xl:w-[calc(23.6*var(--bu))]"
               >
-                <Link
+                <EventLink
                   href={href}
                   draggable={false}
                   tabIndex={i >= count ? -1 : undefined}
@@ -164,7 +169,7 @@ export default function Events({ events }) {
                     {venue}
                   </p>
                 </div>
-                </Link>
+                </EventLink>
               </li>
             ))}
           </ul>

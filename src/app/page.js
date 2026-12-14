@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { getHomeSections, getHomeSeo } from "@/lib/homepage";
-import { getNextEventHref } from "@/lib/events";
+import { getNextEventHref, withRegisterLinks } from "@/lib/events";
 import { toMetadata } from "@/lib/seo";
 import { getLatestBlogs } from "@/lib/blogs";
 import { getDestinationPage } from "@/lib/destinationPage";
@@ -54,6 +54,8 @@ export default async function Home() {
     getLatestBlogs(10),
     getDestinationPage(),
   ]);
+  // The event cards open each event's registration page, so its link (registrationUrl) is added to them
+  if (cms.events?.items) cms.events = { ...cms.events, items: await withRegisterLinks(cms.events.items) };
   // The event banner (eventBanner in Strapi) opens the page of the next event when clicked.
   // connection(): "the next event" depends on today's date, so it is worked out on every visit.
   let eventBannerHref;

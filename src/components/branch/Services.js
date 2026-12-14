@@ -1,71 +1,47 @@
 import Link from "next/link";
+import { serviceItems } from "@/data/services";
 
 // Outline icons (24×24) for the service cards.
 const icons = {
-  profile: (
-    <path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4.5 17.5l3 3M7.5 17.5l-3 3M11 6.5h9M11 12.5h9M11 19h9" />
-  ),
   university: <path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M2 10h20L12 3z" />,
-  application: (
+  health: (
     <>
-      <path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
-      <path d="M5 8h4M5 12h4M15 8h4M15 12h4" />
+      <path d="M12 21s-7-4.4-7-10V5l7-2 7 2v6c0 5.6-7 10-7 10z" />
+      <path d="M12 8v6M9 11h6" />
     </>
   ),
-  scholarship: (
+  accommodation: (
     <>
-      <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-      <rect x="3" y="7" width="18" height="14" rx="3" />
-      <path d="M14 11.5c-.4-.6-1.1-1-2-1-1.1 0-2 .6-2 1.5s.9 1.3 2 1.5 2 .6 2 1.5-.9 1.5-2 1.5c-.9 0-1.6-.4-2-1M12 9.5v1M12 16.5v1" />
+      <path d="M3 10.5L12 3l9 7.5" />
+      <path d="M5 9v12h14V9M10 21v-6h4v6" />
     </>
   ),
   visa: (
     <path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
   ),
-  departure: (
-    <path d="M11 17l2 2a1 1 0 1 0 3-3M14 14l2.5 2.5a1 1 0 1 0 3-3l-3.9-3.9a3 3 0 0 0-4.2 0l-.9.9a1 1 0 1 1-3-3l2.8-2.8a5.8 5.8 0 0 1 7.1-.9l.5.3a2 2 0 0 0 1.4.3L21 4M21 3l1 11h-2M3 3L2 14l6.5 6.5a1 1 0 1 0 3-3M3 4h8" />
-  ),
 };
 
-// The service cards. href: the service page the card opens.
-const services = [
-  {
-    title: "Profile Review & Counselling",
-    text: "A free one-on-one session to understand your goals and plan the right path.",
-    href: "/service-archive-page",
-    icon: "profile",
-  },
-  {
-    title: "University & Course Selection",
-    text: "Shortlist universities and courses that match your profile, budget and career plans.",
-    href: "/admission-support",
+// One card per service of the "Our Services" menu (src/data/services.js), in its order and with its names,
+// so this section always matches the menu. Each card adds a line of text and an icon.
+const details = {
+  "/admission-support": {
+    text: "Shortlist universities and courses that fit your profile, then get your applications prepared and submitted on time.",
     icon: "university",
   },
-  {
-    title: "Application Assistance",
-    text: "Documents, SOPs and applications prepared and submitted on time.",
-    href: "/admission-support",
-    icon: "application",
+  "/health-insurance": {
+    text: "Choose the right student health insurance for your destination, visa and budget.",
+    icon: "health",
   },
-  {
-    title: "Scholarship Guidance",
-    text: "Find the scholarships you qualify for and apply with confidence.",
-    href: "/scholarships",
-    icon: "scholarship",
+  "/student-accommodations": {
+    text: "Find safe, comfortable student housing near your university before you fly.",
+    icon: "accommodation",
   },
-  {
-    title: "Visa Assistance",
+  "/visa-services": {
     text: "Step-by-step help with your student visa file, from documents to interview.",
-    href: "/visa-services",
     icon: "visa",
   },
-  {
-    title: "Pre-Departure Support",
-    text: "Accommodation, health insurance and travel sorted before you fly.",
-    href: "/student-accommodations",
-    icon: "departure",
-  },
-];
+};
+const services = serviceItems.map(({ label, href }) => ({ title: label, href, ...details[href] }));
 
 export default function Services() {
   return (
@@ -94,7 +70,7 @@ export default function Services() {
           </Link>
         </div>
 
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:gap-[calc(1.3*var(--bu))]">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:gap-[calc(1.3*var(--bu))]">
           {services.map(({ title, text, href, icon }) => (
             <li key={icon}>
               {/* Card: lifts on hover (and keyboard focus), its icon turns orange and the arrow slides */}
