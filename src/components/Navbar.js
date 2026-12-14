@@ -183,7 +183,7 @@ export default function Navbar({ destinationItems = destinations, scholarshipIte
           <div className="flex items-center gap-4 lg:gap-6">
             <Link
               href="#"
-              className="hidden rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 sm:block"
+              className="hidden rounded-lg bg-accent-text px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-90 sm:block"
             >
               Book a Free Consultation
             </Link>
