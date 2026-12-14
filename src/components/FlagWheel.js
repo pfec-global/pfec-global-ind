@@ -50,16 +50,20 @@ export default function FlagWheel({ countries = destinations, dark = false }) {
         ))}
       </div>
 
-      {/* PFEC logo in the centre, glowing like a bulb in the PFEC blues: the circle's glow (animate-bulb-glow) brightens
-          while the logo itself glows and zooms in, and both fade while it zooms out (animate-logo-pulse) */}
-      <div className={`absolute inset-0 m-auto flex size-32 items-center justify-center overflow-hidden rounded-full bg-white p-4 motion-reduce:animate-none sm:size-36 ${dark ? "animate-bulb-glow-white" : "animate-bulb-glow"}`}>
+      {/* PFEC logo in the centre, glowing like a bulb in the PFEC blues: a glow layer behind the circle fades in and
+          out (animate-bulb-glow) while the logo zooms in and out (animate-logo-pulse) - see globals.css */}
+      <div
+        aria-hidden="true"
+        className={`absolute inset-0 m-auto size-32 animate-bulb-glow rounded-full motion-reduce:animate-none sm:size-36 ${dark ? "shadow-bulb-glow-white" : "shadow-bulb-glow"}`}
+      />
+      <div className="absolute inset-0 m-auto flex size-32 items-center justify-center overflow-hidden rounded-full bg-white p-4 sm:size-36">
         <Image
           src="/images/pfec_ ind_footer_logo.webp"
           alt="PFEC Global"
           width={500}
           height={201}
           sizes="144px"
-          className="relative h-auto w-full animate-logo-pulse motion-reduce:animate-none"
+          className="relative h-auto w-full animate-logo-pulse drop-shadow-[0_0_6px_rgb(21_15_146/0.3)] motion-reduce:animate-none"
         />
       </div>
     </motion.div>

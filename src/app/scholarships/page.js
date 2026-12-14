@@ -13,7 +13,7 @@ import Contact from "@/components/Contact";
 import ConsultationCta from "@/components/ConsultationCta";
 import DestinationContent from "@/components/DestinationContent";
 
-// The page waits for Strapi on every visit while caching is switched off (CACHE_STRAPI in src/lib/strapi.js).
+// The page waits for Strapi on every visit while its Strapi content is not cached (CACHED_TAGS in src/lib/strapi.js).
 // This tells Next.js that waiting is expected here. Remove it when caching is switched back on.
 export const instant = false;
 

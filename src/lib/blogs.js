@@ -4,7 +4,7 @@ import { faqToMarkdown, prepareBlogMarkdown, stripMarkdown } from "@/lib/blogMar
 
 // Blog posts come from a different CMS than the rest of the site (the shared PFEC "country" CMS).
 // It is public, so no token is needed. Server only.
-// Nothing here is cached for now, like the rest of the CMS content (see CACHE_STRAPI in src/lib/strapi.js).
+// Nothing here is cached for now, like the rest of the CMS content (see CACHED_TAGS in src/lib/strapi.js).
 
 const BLOG_CMS_URL = (process.env.BLOG_CMS_URL || "https://countrycms.pfecglobal.com").replace(/\/+$/, "");
 // Only the posts written for this country's site. Set BLOG_COUNTRY in .env (IN = India).

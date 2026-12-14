@@ -61,7 +61,7 @@ export default function Reasons() {
             alt="Student holding a passport and a paper plane"
             width={1400}
             height={994}
-            sizes="(min-width: 1024px) 600px, 100vw"
+            sizes="(min-width: 640px) 576px, calc(100vw - 2rem)"
             className="mx-auto h-auto w-full max-w-xl transition-transform duration-700 ease-out hover:-translate-y-1 hover:scale-105"
           />
         </motion.div>

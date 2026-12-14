@@ -114,7 +114,6 @@ export default function Destinations({
                     fill
                     // The file is picked for the width the photo is drawn at, at quality 85, so it stays sharp
                     sizes={cardSizes(country.image, CARD_WIDTHS)}
-                    quality={85}
                     draggable={false}
                     className="object-cover transition-transform duration-500 group-hover:scale-110"
                   />

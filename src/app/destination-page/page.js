@@ -11,9 +11,8 @@ import Contact from "@/components/Contact";
 import ConsultationCta from "@/components/ConsultationCta";
 import DestinationContent from "@/components/DestinationContent";
 
-// The page waits for Strapi on every visit while caching is switched off (CACHE_STRAPI in src/lib/strapi.js).
-// This tells Next.js that waiting is expected here. Remove it when caching is switched back on.
-export const instant = false;
+// Its Strapi content ("destination-page") is cached (CACHED_TAGS in src/lib/strapi.js), so the page is prepared
+// ahead of time and refreshed when Strapi calls /api/revalidate.
 
 // SEO tags come from the "seo" block of the page in Strapi; these are used for whatever Strapi does not send
 const defaultMetadata = {

@@ -49,7 +49,10 @@ const nextConfig = {
     ];
   },
   images: {
-    // Next 16 only allows 75 by default; 85 is used by the destination cards (src/components/DestinationList.js)
+    // AVIF first: about half the size of WebP for the same picture. Browsers without AVIF get WebP.
+    // (A picture is converted once, the first time a size is asked for, then served from the cache.)
+    formats: ["image/avif", "image/webp"],
+    // Next 16 only allows 75 by default; 85 is used by the blog post cover (src/components/BlogPostHero.js)
     qualities: [75, 85],
     remotePatterns: [
       {

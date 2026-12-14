@@ -89,16 +89,17 @@ export default function Navbar({ destinationItems = destinations, scholarshipIte
             <Image
               src="/images/pfec_ind_logo.webp"
               alt="PFEC Global - Study Abroad | Visa"
-              width={304}
-              height={106}
+              // About the size it is drawn (40px tall at most), so the browser downloads a small file, not the original
+              width={115}
+              height={40}
               priority
               className={`h-9 w-auto transition-opacity duration-500 lg:h-10 ${light ? "opacity-0" : "opacity-100"}`}
             />
             <Image
               src="/images/pfec_ ind_footer_logo.webp"
               alt=""
-              width={500}
-              height={201}
+              width={100}
+              height={40}
               className={`absolute left-0 top-0 h-full w-auto max-w-none transition-opacity duration-500 ${
                 light ? "opacity-100" : "opacity-0"
               }`}
