@@ -36,7 +36,8 @@ export default function AboutHero() {
             alt="PFEC Global team"
             width={1600}
             height={700}
-            priority
+            preload
+            fetchPriority="high"
             className="h-auto w-full object-cover"
           />
         </motion.div>

@@ -65,7 +65,8 @@ export default function BlogHero({
             alt="Student working on a laptop"
             width={1288}
             height={716}
-            priority
+            preload
+            fetchPriority="high"
             sizes="(min-width: 1280px) 592px, (min-width: 768px) 50vw, (min-width: 480px) 448px, 100vw"
             className="h-auto w-full"
           />

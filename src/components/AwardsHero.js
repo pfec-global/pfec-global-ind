@@ -62,7 +62,8 @@ export default function AwardsHero() {
               src="/images/award.png"
               alt="PFEC Global awards and achievements"
               fill
-              priority
+              preload
+              fetchPriority="high"
               // The picture is drawn about twice as wide as its frame (the sides are cut off), and sizes has to say so
               sizes="(min-width: 1024px) 1330px, 205vw"
               className="origin-bottom object-cover object-[93%_bottom] transition-transform duration-700 ease-out group-hover:scale-105"

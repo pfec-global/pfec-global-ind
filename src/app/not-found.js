@@ -40,7 +40,8 @@ export default function NotFound() {
             alt="404 error - page not found"
             width={962}
             height={952}
-            priority
+            preload
+            fetchPriority="high"
             sizes="(min-width: 768px) 440px, 80vw"
             className="mx-auto h-auto w-full max-w-xs md:max-w-md"
           />

@@ -24,7 +24,8 @@ export default function AuthorHero({ author, stats }) {
               alt={author.name}
               width={128}
               height={128}
-              priority
+              preload
+              fetchPriority="high"
               className="h-24 w-24 shrink-0 rounded-full bg-accent object-cover sm:h-32 sm:w-32"
             />
             <div className="max-w-xl">

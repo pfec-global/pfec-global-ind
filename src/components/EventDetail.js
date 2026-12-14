@@ -166,7 +166,8 @@ function Hero({ event }) {
                 width={event.image.width ?? 1200}
                 height={event.image.height ?? 630}
                 sizes="(min-width: 1024px) 600px, 100vw"
-                priority
+                preload
+                fetchPriority="high"
                 className="h-auto w-full"
               />
             ) : (

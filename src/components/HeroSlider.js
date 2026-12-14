@@ -126,7 +126,8 @@ function Slide({ slide, first, hidden, label }) {
             src={mobile.src}
             alt={mobile.alt}
             fill
-            priority={first}
+            preload={first}
+            fetchPriority={first ? "high" : undefined}
             sizes="100vw"
             className="object-cover md:hidden"
           />
@@ -136,7 +137,8 @@ function Slide({ slide, first, hidden, label }) {
             src={desktop.src}
             alt={desktop.alt}
             fill
-            priority={first}
+            preload={first}
+            fetchPriority={first ? "high" : undefined}
             sizes="100vw"
             className="hidden object-cover md:block"
           />

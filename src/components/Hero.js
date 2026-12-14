@@ -175,7 +175,8 @@ function DefaultHero({
           alt="Graduate student surrounded by study destination flags"
           width={456}
           height={456}
-          priority
+          preload
+          fetchPriority="high"
           sizes="(min-width: 576px) 324px, 57vw"
           className="absolute bottom-0 left-[24.17%] h-auto w-[56.23%]"
         />
@@ -199,7 +200,8 @@ function DefaultHero({
             alt="Graduate student with landmarks of study destinations around the world"
             width={3338}
             height={978}
-            priority
+            preload
+            fetchPriority="high"
             sizes="(min-width: 1024px) 1280px, 150vw"
             className="h-auto w-full"
           />

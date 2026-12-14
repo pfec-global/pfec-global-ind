@@ -95,7 +95,7 @@ export default function Navbar({ destinationItems = destinations, scholarshipIte
               // About the size it is drawn (40px tall at most), so the browser downloads a small file, not the original
               width={115}
               height={40}
-              priority
+              preload
               className={`h-9 w-auto transition-opacity duration-500 lg:h-10 ${light ? "opacity-0" : "opacity-100"}`}
             />
             <Image

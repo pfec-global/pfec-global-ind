@@ -98,7 +98,8 @@ export default function ServiceHero({
               alt={tag}
               width={900}
               height={600}
-              priority
+              preload
+              fetchPriority="high"
               className="h-auto w-full object-contain"
             />
           </div>

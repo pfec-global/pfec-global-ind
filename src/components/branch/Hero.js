@@ -37,7 +37,8 @@ function HatIllustration({ className }) {
         alt=""
         width={1920}
         height={1080}
-        priority
+        preload
+        fetchPriority="high"
         className="absolute left-[11.5%] top-[2%] w-[77%] animate-bob"
       />
     </div>

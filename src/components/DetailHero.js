@@ -172,7 +172,8 @@ export default function DetailHero({
                   alt={imageAlt}
                   width={imageWidth ?? 1240}
                   height={imageHeight ?? 732}
-                  priority
+                  preload
+                  fetchPriority="high"
                   sizes="(min-width: 1280px) 620px, (min-width: 1024px) 48vw, (min-width: 672px) 672px, 100vw"
                   className="h-auto w-full"
                 />
@@ -194,7 +195,8 @@ export default function DetailHero({
                   src={image}
                   alt={imageAlt}
                   fill
-                  priority
+                  preload
+                  fetchPriority="high"
                   sizes="(min-width: 1024px) 576px, 100vw"
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
                 />
