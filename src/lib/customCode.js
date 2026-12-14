@@ -7,6 +7,7 @@
 //   not the navbar, the footer or the other sections. @font-face, @keyframes, @import... stay global, as CSS needs.
 //   <link rel="stylesheet"> files are not limited: write their rules with a class of the custom code.
 // - scripts: the <script> tags, run in the browser by src/components/HeroCustomCode.js
+// - preload: { image, stylesheets } - the CSS background picture and @import style sheets, to download early
 
 const SCRIPT_TAG = /<script\b[^>]*>[\s\S]*?<\/script\s*>/gi;
 const STYLE_TAG = /<style\b([^>]*)>([\s\S]*?)<\/style\s*>/gi;
@@ -46,9 +47,26 @@ function scopeCss(css, scope) {
 // comes wrapped in them, and the browser would show them as text.
 const FENCE_LINE = /^[ \t]*```[\w-]*[ \t]*$/gm;
 
+// The first picture the CSS draws as a background - in a banner that is the big picture, which is usually the
+// largest thing on screen. The browser only finds it once it has worked out the styles, so the page asks for it early.
+const CSS_BACKGROUND_IMAGE = /background(?:-image)?\s*:[^;{}]*?url\(\s*['"]?(https?:\/\/[^'")\s]+)/i;
+// Style sheets loaded with @import url(...) (Google Fonts...): the page connects to their server early
+const CSS_IMPORT = /@import\s+url\(\s*['"]?(https?:\/\/[^'")\s]+)/gi;
+
+// The files to start downloading before the browser reaches them: { image, stylesheets }
+// (used by the home hero, see src/components/Hero.js)
+function earlyDownloads(code) {
+  const css = [...code.matchAll(STYLE_TAG)].map((match) => match[2]).join("\n");
+  return {
+    image: css.match(CSS_BACKGROUND_IMAGE)?.[1],
+    stylesheets: [...css.matchAll(CSS_IMPORT)].map((match) => match[1]),
+  };
+}
+
 export function prepareCustomCode(code, scope) {
   code = code.replace(FENCE_LINE, "");
   return {
+    preload: earlyDownloads(code),
     html: code
       .replace(SCRIPT_TAG, "")
       .replace(STYLE_TAG, (_, attributes, css) => `<style${attributes}>${scopeCss(css, scope)}</style>`)

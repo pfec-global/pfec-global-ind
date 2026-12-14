@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { preconnect, preload } from "react-dom";
 import Link from "next/link";
 import * as motion from "motion/react-client";
 import { fadeUpOnLoad } from "@/lib/motion";
@@ -89,9 +90,26 @@ function CountryLabels({ labels, folder, bannerWidth }) {
 // With neither, the built-in banner below.
 // href: where a click on the custom code leads (the home page's event banner opens the next event's page)
 export default function Hero({ customCode, slides, autoplay, autoplaySpeed, href }) {
-  if (customCode) return <HeroCustomCode {...customCode} href={href} />;
+  if (customCode) {
+    const { preload: early, ...code } = customCode;
+    startEarlyDownloads(early);
+    return <HeroCustomCode {...code} href={href} />;
+  }
   if (slides) return <HeroSlider slides={slides} autoplay={autoplay} autoplaySpeed={autoplaySpeed} />;
   return <DefaultHero />;
+}
+
+// The custom code's big background picture is usually the largest thing on screen (what Lighthouse times as
+// "Largest Contentful Paint"). Without help the browser only finds it after working out the CSS, so the page
+// tells it in <head> to fetch it first. Its @import style sheets (Google Fonts) hold back the drawing of the hero,
+// so the connections to their servers are opened straight away too.
+function startEarlyDownloads({ image, stylesheets = [] } = {}) {
+  if (image) preload(image, { as: "image", fetchPriority: "high" });
+  for (const href of stylesheets) {
+    preconnect(new URL(href).origin);
+    // Google Fonts: the style sheet is on fonts.googleapis.com, the font files on fonts.gstatic.com
+    if (new URL(href).hostname === "fonts.googleapis.com") preconnect("https://fonts.gstatic.com", { crossOrigin: "anonymous" });
+  }
 }
 
 // The built-in banner: student, landmarks and floating country labels.
