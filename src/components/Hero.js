@@ -68,7 +68,12 @@ function CountryLabels({ labels, folder, bannerWidth }) {
       key={label.name}
       {...fadeUpOnLoad(0.8 + i * 0.08)}
       className="absolute"
-      style={{ left: `${label.left}%`, top: `${label.top}%`, width: `${(label.width / bannerWidth) * 100}%` }}
+      style={{
+        ...fadeUpOnLoad(0.8 + i * 0.08).style,
+        left: `${label.left}%`,
+        top: `${label.top}%`,
+        width: `${(label.width / bannerWidth) * 100}%`,
+      }}
     >
       <span className="block animate-hero-drift-x motion-reduce:animate-none" style={driftStyle(i, "x")}>
         <Image

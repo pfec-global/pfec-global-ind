@@ -47,7 +47,7 @@ export default function Breadcrumbs({ items, className = "", center = false, dar
             <li key={item.label} className="flex items-center gap-1.5">
               {i > 0 && <LuChevronRight className={`h-3.5 w-3.5 shrink-0 ${dark ? "text-white/50" : "text-ink/40"}`} aria-hidden="true" />}
               {last ? (
-                <span aria-current="page" className={`flex items-center gap-1.5 ${dark ? "text-white" : "text-accent"}`}>
+                <span aria-current="page" className={`flex items-center gap-1.5 ${dark ? "text-white" : "text-accent-text"}`}>
                   {icon}
                   {item.label}
                 </span>

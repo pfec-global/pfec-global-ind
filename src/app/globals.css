@@ -327,6 +327,23 @@ html:has(.branch-page) {
    Starting styles so simple HTML looks like the site, e.g.
    <div class="hero-custom"><h1>Title</h1><p>Text</p><a href="/contact-us" class="btn">Button</a></div>
    :where() gives them no weight, so any CSS in a <style> tag of the custom code wins over them. */
+/* Page heroes: fade in and rise as soon as the page is drawn (fadeUpOnLoad in src/lib/motion.js).
+   transform (not translate) so it never fights the Tailwind translate/scale/rotate utilities of the element. */
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+[data-enter] {
+  animation: enter-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-enter] {
+    animation: none;
+  }
+}
+
 :where(.hero-custom-code) {
   display: block;
   background: #fff;

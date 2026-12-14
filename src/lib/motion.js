@@ -11,11 +11,14 @@ export const fadeUp = (delay = 0) => ({
   transition: { duration: 0.7, delay, ease },
 });
 
-// Same movement, but plays as soon as the page loads (hero)
+// Same movement, but plays as soon as the page loads (hero headings, page heroes).
+// Done in CSS ([data-enter] in globals.css), not by motion: a CSS animation starts with the first paint, while the
+// motion version is sent invisible and only appears once the page's JavaScript has loaded - which held back the
+// heading Lighthouse times as "Largest Contentful Paint" by over 2 seconds.
+// Spread it first: a style written after it on the same element replaces the delay (merge them, as Hero.js does).
 export const fadeUpOnLoad = (delay = 0) => ({
-  initial: { opacity: 0, y: 32 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.8, delay, ease },
+  "data-enter": "",
+  style: delay ? { animationDelay: `${delay}s` } : undefined,
 });
 
 // Fade in while growing slightly - for large images

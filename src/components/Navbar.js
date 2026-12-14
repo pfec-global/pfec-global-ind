@@ -57,6 +57,9 @@ export default function Navbar({ destinationItems = destinations, scholarshipIte
   // Addresses end in "/" (trailingSlash in next.config.mjs) but the links here are written without it
   const pathname = (usePathname() ?? "/").replace(/(.)\/$/, "$1");
   const light = scrolled || pathname !== "/";
+  // The current page's link in red: the darker red on the white navbar (the brand red is too light to read there -
+  // contrast 3.6, the minimum is 4.5), the brand red on the dark one (where the darker red would be too dark)
+  const activeText = light ? "text-accent-text" : "text-accent";
   const isActive = (link) =>
     pathname === link.href ||
     (link.section && pathname.startsWith(link.section)) ||
@@ -125,7 +128,7 @@ export default function Navbar({ destinationItems = destinations, scholarshipIte
                   // A dropdown link without a page of its own only opens its dropdown
                   onClick={(event) => link.items && link.href === "#" && event.preventDefault()}
                   className={`flex items-center gap-1.5 whitespace-nowrap text-sm transition-colors duration-500 hover:text-accent ${
-                    isActive(link) ? "font-semibold text-accent" : ""
+                    isActive(link) ? `font-semibold ${activeText}` : ""
                   }`}
                 >
                   {link.label}
@@ -155,7 +158,7 @@ export default function Navbar({ destinationItems = destinations, scholarshipIte
                             onClick={() => setDropdown(null)}
                             aria-current={pathname === item.href ? "page" : undefined}
                             className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors duration-200 hover:bg-accent/10 hover:text-accent ${
-                              pathname === item.href ? "font-semibold text-accent" : ""
+                              pathname === item.href ? "font-semibold text-accent-text" : ""
                             }`}
                           >
                             {/* Small round logo, when the line has one */}
@@ -227,7 +230,7 @@ export default function Navbar({ destinationItems = destinations, scholarshipIte
                     }}
                     aria-current={pathname === link.href ? "page" : undefined}
                     className={`flex-1 py-3 text-sm transition-colors duration-500 ${
-                      isActive(link) ? "font-semibold text-accent" : ""
+                      isActive(link) ? `font-semibold ${activeText}` : ""
                     }`}
                   >
                     {link.label}
@@ -256,7 +259,7 @@ export default function Navbar({ destinationItems = destinations, scholarshipIte
                           onClick={() => setOpen(false)}
                           aria-current={pathname === item.href ? "page" : undefined}
                           className={`flex items-center gap-2.5 py-2 text-sm ${
-                            pathname === item.href ? "font-semibold text-accent" : "opacity-80"
+                            pathname === item.href ? `font-semibold ${activeText}` : "opacity-80"
                           }`}
                         >
                           {item.flag && (
