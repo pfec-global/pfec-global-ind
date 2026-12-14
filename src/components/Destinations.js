@@ -8,6 +8,7 @@ import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
 import HighlightText from "@/components/HighlightText";
 import { cardSizes } from "@/lib/destinationImages";
+import useOnScreen from "@/hooks/useOnScreen";
 
 // Built-in cards, used when Strapi does not send the countries. image: null shows the placeholder.
 const destinations = [
@@ -41,6 +42,7 @@ export default function Destinations({
   const trackRef = useRef(null);
   useDragScroll(trackRef);
   const pausedRef = useRef(false);
+  const onScreen = useOnScreen(trackRef);
 
   // Slide the card row left (-1) or right (1) by most of its visible width
   const slide = (direction) => {
@@ -49,17 +51,17 @@ export default function Destinations({
   };
 
   // Autoplay: move one card every 3 seconds, back to the start after the last card.
-  // Paused while the mouse is over the slider.
+  // Paused while the mouse is over the slider, and while it is off screen or the tab is hidden.
   useEffect(() => {
     const timer = setInterval(() => {
-      if (pausedRef.current) return;
+      if (pausedRef.current || !onScreen.current || document.hidden) return;
       const track = trackRef.current;
       const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 5;
       const step = track.firstElementChild.offsetWidth + 16; // card width + gap-4
       track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + step, behavior: "smooth" });
     }, 3000);
     return () => clearInterval(timer);
-  }, []);
+  }, [onScreen]);
 
   return (
     <section className="bg-[#f9f9f9] py-12 lg:py-16">

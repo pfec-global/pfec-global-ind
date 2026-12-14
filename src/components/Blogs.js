@@ -7,6 +7,7 @@ import useDragScroll from "@/hooks/useDragScroll";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
 import HighlightText from "@/components/HighlightText";
+import useOnScreen from "@/hooks/useOnScreen";
 
 // Built-in dummy posts, used when the blog CMS does not send any. image: null shows the placeholder.
 const posts = Array.from({ length: 8 }, (_, i) => ({
@@ -25,6 +26,7 @@ export default function Blogs({ items = posts }) {
   const trackRef = useRef(null);
   useDragScroll(trackRef);
   const pausedRef = useRef(false);
+  const onScreen = useOnScreen(trackRef);
   const [pages, setPages] = useState(1);
   const [active, setActive] = useState(0);
 
@@ -45,9 +47,9 @@ export default function Blogs({ items = posts }) {
     measure();
     window.addEventListener("resize", measure);
 
-    // Autoplay every 5 seconds, paused while the mouse is over the slider
+    // Autoplay every 5 seconds, paused while the mouse is over the slider, and while it is off screen or the tab is hidden
     const timer = setInterval(() => {
-      if (pausedRef.current) return;
+      if (pausedRef.current || !onScreen.current || document.hidden) return;
       const track = trackRef.current;
       const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 5;
       track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + track.clientWidth + GAP, behavior: "smooth" });

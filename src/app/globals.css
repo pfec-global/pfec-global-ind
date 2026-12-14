@@ -7,6 +7,10 @@
   --color-navy: #000423;
   --color-indigo: #1d297c;
   --color-accent: #e94b3c;
+  /* The brand red a little darker, for red TEXT on white or light grey: #e94b3c is too light to read there for many
+     people (contrast 3.6, the accessibility minimum is 4.5); this one reaches 4.8. Buttons and other red fills
+     keep the brand red. */
+  --color-accent-text: #c93a2c;
   --color-ink: #121212;
   --color-paper: #fdfdfd;
 

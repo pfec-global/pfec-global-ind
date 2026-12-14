@@ -7,6 +7,7 @@ import useDragScroll from "@/hooks/useDragScroll";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
 import HighlightText from "@/components/HighlightText";
+import useOnScreen from "@/hooks/useOnScreen";
 
 // Built-in dummy events, used when Strapi does not send any. image: null shows the placeholder.
 const events = Array.from({ length: 12 }, (_, i) => ({
@@ -29,6 +30,7 @@ export default function Events({
   const trackRef = useRef(null);
   useDragScroll(trackRef);
   const pausedRef = useRef(false);
+  const onScreen = useOnScreen(trackRef);
 
   // Slide by one column: forward (1) or back (-1). Going forward from the end returns to the start.
   const slide = (direction) => {
@@ -42,13 +44,13 @@ export default function Events({
     }
   };
 
-  // Autoplay every 4 seconds, paused while the mouse is over the slider
+  // Autoplay every 4 seconds, paused while the mouse is over the slider, and while it is off screen or the tab is hidden
   useEffect(() => {
     const timer = setInterval(() => {
-      if (!pausedRef.current) slide(1);
+      if (!pausedRef.current && onScreen.current && !document.hidden) slide(1);
     }, 4000);
     return () => clearInterval(timer);
-  }, []);
+  }, [onScreen]);
 
   return (
     <section className="bg-[#f4f4f4] py-12 lg:py-16">

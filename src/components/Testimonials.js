@@ -6,6 +6,7 @@ import useDragScroll from "@/hooks/useDragScroll";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
 import HighlightText from "@/components/HighlightText";
+import useOnScreen from "@/hooks/useOnScreen";
 
 // Built-in dummy testimonials, used when Strapi does not send any
 const testimonials = Array.from({ length: 6 }, (_, i) => ({
@@ -30,6 +31,7 @@ export default function Testimonials({ items = testimonials, heading, subheading
   const trackRef = useRef(null);
   useDragScroll(trackRef);
   const pausedRef = useRef(false);
+  const onScreen = useOnScreen(trackRef);
   const [pages, setPages] = useState(1);
   const [active, setActive] = useState(0);
 
@@ -60,12 +62,12 @@ export default function Testimonials({ items = testimonials, heading, subheading
     window.addEventListener("resize", measure);
 
     // Autoplay: one card further every few seconds, back to the first card after the last one.
-    // Paused while the mouse is over the slider, while it is touched, and while the browser tab is hidden.
+    // Paused while the mouse is over the slider, while it is touched, while it is off screen and while the tab is hidden.
     // Nothing moves when every card already fits on the screen.
     const timer = setInterval(() => {
       const track = trackRef.current;
       const card = track?.firstElementChild;
-      if (!track || !card || pausedRef.current || document.hidden) return;
+      if (!track || !card || pausedRef.current || !onScreen.current || document.hidden) return;
       if (track.scrollWidth <= track.clientWidth + 5) return;
       const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 5;
       track.scrollTo({

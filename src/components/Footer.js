@@ -114,7 +114,7 @@ export default function Footer({
           {/* Link lists */}
           {groups.map((group) => (
             <div key={group.title}>
-              <h3 className="font-semibold text-accent">{group.title}</h3>
+              <h3 className="font-semibold text-accent-text">{group.title}</h3>
               <ul className="mt-3 space-y-3 text-sm">
                 {group.links.map(({ label, href }, j) => (
                   <li key={j}>
@@ -137,7 +137,7 @@ export default function Footer({
             <div className="mt-8 flex flex-wrap justify-center gap-x-12 gap-y-8 lg:gap-x-16">
               {indiaOffices.map((office) => (
                 <div key={office.city} className="w-full max-w-xs text-sm sm:w-72">
-                  <h4 className="text-xl text-accent">{office.city}</h4>
+                  <h4 className="text-xl text-accent-text">{office.city}</h4>
                   <p className="mt-3 leading-7">{office.address}</p>
                   <a
                     href={`tel:${office.phone.replace(/\s/g, "")}`}
@@ -161,7 +161,7 @@ export default function Footer({
                     <Link
                       href={office.learnMoreHref ?? "/contact-us"}
                       aria-label={`Learn more about the ${office.city} office`}
-                      className="text-accent transition-opacity hover:opacity-80"
+                      className="text-accent-text transition-opacity hover:opacity-80"
                     >
                       Learn More &gt;&gt;
                     </Link>
