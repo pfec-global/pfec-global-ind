@@ -27,12 +27,15 @@ function startsNavigation(event, link) {
   return url.pathname !== window.location.pathname || url.search !== window.location.search;
 }
 
+const currentPage = () => window.location.pathname + window.location.search;
+
 export default function NavigationProgress() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [progress, setProgress] = useState(0); // 0 to 1
   const [visible, setVisible] = useState(false);
   const timers = useRef({});
+  const lastPage = useRef(""); // path + ?query of the page being shown
 
   const clearTimers = () => {
     clearInterval(timers.current.trickle);
@@ -61,13 +64,18 @@ export default function NavigationProgress() {
     timers.current.giveUp = setTimeout(finish, GIVE_UP_AFTER);
   };
 
-  // Start: clicks on links (capture phase, so it also sees links whose own handler stops the click) and back / forward
+  // Start: clicks on links (capture phase, so it also sees links whose own handler stops the click) and back / forward.
+  // Browsers also fire "popstate" when a same-page "#section" link is clicked (or back / forward only changes the
+  // #section): that is no page change, so the bar starts only when the path or ?query differs from the last page.
   useEffect(() => {
+    lastPage.current = currentPage();
     const onClick = (event) => {
       const link = event.target.closest?.("a[href]");
       if (link && startsNavigation(event, link)) start();
     };
-    const onPopState = () => start();
+    const onPopState = () => {
+      if (currentPage() !== lastPage.current) start();
+    };
     document.addEventListener("click", onClick, true);
     window.addEventListener("popstate", onPopState);
     return () => {
@@ -84,6 +92,8 @@ export default function NavigationProgress() {
   useEffect(() => {
     if (address === firstAddress.current) return;
     firstAddress.current = address;
+    // Remember the page now shown (link clicks change the address without a popstate)
+    lastPage.current = currentPage();
     finish();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [address]);

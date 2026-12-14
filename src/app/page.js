@@ -1,4 +1,6 @@
+import { connection } from "next/server";
 import { getHomeSections, getHomeSeo } from "@/lib/homepage";
+import { getNextEventHref } from "@/lib/events";
 import { toMetadata } from "@/lib/seo";
 import { getLatestBlogs } from "@/lib/blogs";
 import { getDestinationPage } from "@/lib/destinationPage";
@@ -52,6 +54,13 @@ export default async function Home() {
     getLatestBlogs(10),
     getDestinationPage(),
   ]);
+  // The event banner (eventBanner in Strapi) opens the page of the next event when clicked.
+  // connection(): "the next event" depends on today's date, so it is worked out on every visit.
+  let eventBannerHref;
+  if (cms.hero?.isEventBanner) {
+    await connection();
+    eventBannerHref = await getNextEventHref(new Date());
+  }
   // The destination slider shows the same countries as the "Destination" menu (GET /api/destination-page).
   // Only if that list is empty does it fall back to the countries picked in the home page's own section.
   const destinations =
@@ -68,7 +77,7 @@ export default async function Home() {
   return (
     <>
       {/* Hero: the slider, or the custom HTML when its type in Strapi is "customCode" */}
-      {(cms.hero?.slides || cms.hero?.customCode) && <Hero {...cms.hero} />}
+      {(cms.hero?.slides || cms.hero?.customCode) && <Hero {...cms.hero} href={eventBannerHref} />}
       {/* The cards are the four service pages; Strapi gives the heading and the pictures */}
       {cms.services?.items && <Services {...onlyFromCms(cms.services)} />}
       {/* CourseFinder search, just above "Top Institutions across the Globe" */}

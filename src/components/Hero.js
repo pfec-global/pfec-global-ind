@@ -87,8 +87,9 @@ function CountryLabels({ labels, folder, bannerWidth }) {
 // - "customCode": the HTML written in Strapi (customCode = { html, scripts })
 // - "slider": the slides, with autoplay and autoplaySpeed
 // With neither, the built-in banner below.
-export default function Hero({ customCode, slides, autoplay, autoplaySpeed }) {
-  if (customCode) return <HeroCustomCode {...customCode} />;
+// href: where a click on the custom code leads (the home page's event banner opens the next event's page)
+export default function Hero({ customCode, slides, autoplay, autoplaySpeed, href }) {
+  if (customCode) return <HeroCustomCode {...customCode} href={href} />;
   if (slides) return <HeroSlider slides={slides} autoplay={autoplay} autoplaySpeed={autoplaySpeed} />;
   return <DefaultHero />;
 }

@@ -54,6 +54,17 @@ function dateLine(startsAt, endsAt) {
   return `${dayOf(start)} | ${timeOf(start)}${until}`;
 }
 
+// The page of the next event to come (the soonest one starting after now), or the events page when nothing is
+// coming up. Used by the home page's event banner (eventBanner in Strapi), which opens it when clicked.
+export async function getNextEventHref(now) {
+  const response = await getFromStrapi("events?fields[0]=slug&fields[1]=startDateTime&pagination[pageSize]=100", "events");
+  const raw = Array.isArray(response?.data) ? response.data : [];
+  const next = raw
+    .filter((event) => event.slug && validDate(event.startDateTime) >= now)
+    .sort((a, b) => a.startDateTime.localeCompare(b.startDateTime))[0];
+  return next ? `/events/${next.slug}/` : "/events/";
+}
+
 // The next events for a slider (the Ahmedabad branch page): upcoming ones first, soonest first.
 // When nothing is coming up, the most recent past events are shown instead, newest first.
 // Same source as the events page: GET /api/events, or the events picked for the home page when that list is empty.

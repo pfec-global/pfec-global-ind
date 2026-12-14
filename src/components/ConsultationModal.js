@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import AdmissionForm from "@/components/AdmissionForm";
 
@@ -16,7 +16,30 @@ export const isConsultationButton = (el) =>
   el.hasAttribute("data-consultation") ||
   /free consultation/i.test(el.textContent ?? "");
 
+// A page can swap the popup's form for its own (the event pages use their registration form from the CMS):
+// it renders <ConsultationFormOverride> with that form as children. While that page is shown, the popup shows
+// that form; everywhere else it shows AdmissionForm.
+let customForm = null;
+const listeners = new Set();
+const subscribe = (listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+const setCustomForm = (form) => {
+  customForm = form;
+  listeners.forEach((listener) => listener());
+};
+
+export function ConsultationFormOverride({ children }) {
+  useEffect(() => {
+    setCustomForm(children);
+    return () => setCustomForm(null);
+  }, [children]);
+  return null;
+}
+
 export default function ConsultationModal() {
+  const form = useSyncExternalStore(subscribe, () => customForm, () => null);
   const [open, setOpen] = useState(false);
   // Where the clicked button is, measured from the middle of the screen: the form zooms out of it
   // when it opens and shrinks back into it when it closes
@@ -113,7 +136,7 @@ export default function ConsultationModal() {
               </svg>
             </button>
 
-            <AdmissionForm />
+            {form ?? <AdmissionForm />}
           </motion.div>
         </motion.div>
       )}

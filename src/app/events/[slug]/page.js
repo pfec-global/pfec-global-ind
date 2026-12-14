@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { getEventDetail, getEventSlugs } from "@/lib/eventDetail";
 import { toMetadata } from "@/lib/seo";
 import EventDetail from "@/components/EventDetail";
-import Contact from "@/components/Contact";
 import HomeTestimonials from "@/components/HomeTestimonials";
 
 // The page waits for Strapi on every visit while caching is switched off (CACHE_STRAPI in src/lib/strapi.js).
@@ -43,7 +42,6 @@ export default async function EventPage({ params }) {
       <Suspense fallback={null}>
         <HomeTestimonials />
       </Suspense>
-      <Contact />
     </>
   );
 }

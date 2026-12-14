@@ -77,14 +77,17 @@ export const eventCard = (event) => ({
 
 // One function per Strapi section (__component: "sections.<name>")
 const mappers = {
-  // The hero has two kinds, picked with heroType in Strapi:
-  // - "customCode": the HTML written in the customCode field, shown as it is -> { customCode: { html, scripts } }
-  // - "slider" (or nothing): the slides -> { slides, autoplay, autoplaySpeed }
-  // When "customCode" is picked but the field is empty, the slides are shown instead.
+  // What the hero shows, in this order:
+  // 1. eventBanner: when this field has code (HTML, CSS, JS), it is shown as it is, whatever heroType says
+  // 2. heroType "customCode": the code of the customCode field, shown as it is
+  // 3. heroType "slider" (or nothing), or an empty customCode: the slides -> { slides, autoplay, autoplaySpeed }
+  // 1 and 2 -> { customCode: { html, scripts } }
   hero: (section) => {
-    const code = section.heroType === "customCode" ? text(section.customCode) : undefined;
+    const code =
+      text(section.eventBanner) ?? (section.heroType === "customCode" ? text(section.customCode) : undefined);
     // Its CSS is limited to the hero (.hero-custom-code, the box drawn by src/components/HeroCustomCode.js)
-    if (code) return { customCode: prepareCustomCode(code, ".hero-custom-code") };
+    // isEventBanner: the home page makes the banner open the next event's page when clicked (src/app/page.js)
+    if (code) return { customCode: prepareCustomCode(code, ".hero-custom-code"), isEventBanner: Boolean(text(section.eventBanner)) };
 
     // Every slide of the slider. Each part of a slide is optional: a slide is only dropped when it has nothing to show.
     const slides = (section.slides ?? [])

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 
 // The home hero when its type in Strapi is "customCode": the HTML, CSS and JS written in the CMS.
 // Prepared on the server by src/lib/customCode.js:
@@ -12,7 +13,11 @@ import { useEffect, useRef } from "react";
 //   the hero, so an embed that draws itself next to its script shows up inside it.
 // Also used for custom code elsewhere (the event pages): className is then the scope its CSS was limited to,
 // and label names the section for screen readers.
-export default function HeroCustomCode({ html, scripts, className = "hero-custom-code", label = "Highlights" }) {
+// With href, a click anywhere on it opens that page (the home page's event banner). Links, buttons and form fields
+// written in the code keep doing what they do. The click goes through a hidden link, so it moves to the page like
+// any link of the site (with the loading bar), and keyboard and screen reader users get that link.
+export default function HeroCustomCode({ html, scripts, className = "hero-custom-code", label = "Highlights", href }) {
+  const link = useRef(null);
   const ref = useRef(null);
   // The scripts that already ran in this hero, so they run once even when React runs the effect twice (development)
   const ran = useRef(null);
@@ -24,7 +29,22 @@ export default function HeroCustomCode({ html, scripts, className = "hero-custom
     runScripts(scripts, box);
   }, [scripts]);
 
-  return <section ref={ref} aria-label={label} className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+  const section = <section ref={ref} aria-label={label} className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+  if (!href) return section;
+
+  const onClick = (event) => {
+    if (event.target.closest("a, button, input, select, textarea, label, [role=button], [onclick]")) return;
+    if (window.getSelection()?.toString()) return; // the visitor was selecting text
+    link.current?.click();
+  };
+  return (
+    <div className="relative cursor-pointer" onClick={onClick}>
+      {section}
+      <Link ref={link} href={href} className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-20 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink">
+        View event details
+      </Link>
+    </div>
+  );
 }
 
 async function runScripts(scripts, box) {

@@ -13,6 +13,7 @@ import EventCourses from "@/components/EventCourses";
 import EventDocuments from "@/components/EventDocuments";
 import EventSeats from "@/components/EventSeats";
 import EventForm from "@/components/EventForm";
+import { ConsultationFormOverride } from "@/components/ConsultationModal";
 import { EVENT_FORM_ID } from "@/lib/eventDetail";
 
 // Event details page: hero (title, date, place, banner, "Register Now"), then the description and FAQs
@@ -194,11 +195,11 @@ function CustomHero({ event }) {
           "!" because the CMS CSS (not in a CSS layer) would otherwise win over Tailwind's classes. */}
       <HeroCustomCode
         {...event.customHero}
-        className={`${event.customHeroClass} block max-sm:[&>div:first-of-type]:pt-5!`}
+        className={`${event.customHeroClass} block max-sm:[&>div:first-of-type]:pt-8!`}
         label={event.title}
       />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10">
-        <div className="mx-auto max-w-[1240px] px-5 pt-3 sm:px-6 sm:pt-4 [&_a]:pointer-events-auto">
+        <div className="mx-auto max-w-[1240px] px-5 pt-5 sm:px-6 sm:pt-7 [&_a]:pointer-events-auto">
           {/* The banner's title is not a heading: the page keeps its <h1> for search engines and screen readers */}
           <h1 className="sr-only">{event.title}</h1>
           <Breadcrumbs dark items={[{ label: "Events", href: "/events" }, { label: event.title }]} />
@@ -417,9 +418,27 @@ function Body({ event }) {
   );
 }
 
+// The event's registration form (formCode) as the consultation popup shows it, in place of the default form
+function PopupForm({ event }) {
+  return (
+    <ConsultationFormOverride>
+      <div className="rounded-2xl bg-white p-6 shadow-xl sm:p-8">
+        <h2 className="text-xl font-bold text-indigo">
+          Register for <span className="text-accent">FREE</span>
+        </h2>
+        <p className="mt-1 text-sm text-ink/60">Fill in your details to book your spot at this event.</p>
+        <style>{FORM_CSS}</style>
+        <EventForm {...event.form} className={`${event.formClass} mt-5 block`} />
+      </div>
+    </ConsultationFormOverride>
+  );
+}
+
 export default function EventDetail({ event }) {
   return (
     <>
+      {/* Buttons that open the consultation popup show the event's own form in it, when it has one */}
+      {event.form && <PopupForm event={event} />}
       {/* The "customCode" banner from the CMS, or the usual hero */}
       {event.customHero ? (
         <CustomHero event={event} />
