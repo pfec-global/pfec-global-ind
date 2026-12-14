@@ -103,8 +103,13 @@ export default function Hero({ customCode, slides, autoplay, autoplaySpeed, href
 // "Largest Contentful Paint"). Without help the browser only finds it after working out the CSS, so the page
 // tells it in <head> to fetch it first. Its @import style sheets (Google Fonts) hold back the drawing of the hero,
 // so the connections to their servers are opened straight away too.
-function startEarlyDownloads({ image, stylesheets = [] } = {}) {
-  if (image) preload(image, { as: "image", fetchPriority: "high" });
+function startEarlyDownloads({ image, mainImage, stylesheets = [] } = {}) {
+  // The banner's main <img> (fetchpriority="high"), in the size the screen needs (see withFastMainImage in customCode.js)
+  if (mainImage) {
+    preload(mainImage.src, { as: "image", imageSrcSet: mainImage.srcSet, imageSizes: mainImage.sizes, fetchPriority: "high" });
+  } else if (image) {
+    preload(image, { as: "image", fetchPriority: "high" });
+  }
   for (const href of stylesheets) {
     preconnect(new URL(href).origin);
     // Google Fonts: the style sheet is on fonts.googleapis.com, the font files on fonts.gstatic.com

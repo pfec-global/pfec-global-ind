@@ -74,3 +74,59 @@ export function prepareCustomCode(code, scope) {
     scripts: (code.match(SCRIPT_TAG) ?? []).join("\n") || undefined,
   };
 }
+
+// The banner's main picture: the <img> the CMS code marks with fetchpriority="high" (the largest thing on screen,
+// what Lighthouse times as "Largest Contentful Paint"). When it is a CMS upload (a PNG, WebP or JPEG on Strapi),
+// it is made faster to show:
+// - its space is kept before it has downloaded (aspect-ratio from the file's size), so the sections below do not
+//   jump down when it arrives (Lighthouse: "layout shift")
+// - it is served by this website like the other pictures (next/image): AVIF/WebP, in the size the screen needs
+//   (srcset), instead of the original file from the CMS server - no extra connection to another server either
+// - preload.mainImage tells the page to start downloading it in <head> (see src/components/Hero.js)
+// "sizes" written on the <img> is kept; without it the picture is taken as up to the full screen width (100vw).
+// Anything else (no fetchpriority="high", already a srcset, SVG, another server, size unreadable) is left as it is.
+const MAIN_IMG = /<img\b[^>]*\bfetchpriority\s*=\s*["']?high\b[^>]*>/i;
+// The widths next/image makes (its deviceSizes)
+const WIDTHS = [640, 750, 828, 1080, 1200, 1920, 2048, 3840];
+
+const attribute = (tag, name) => tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"))?.slice(1).find((v) => v !== undefined);
+const withoutAttribute = (tag, name) => tag.replace(new RegExp(`\\s${name}\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+)`, "i"), "");
+const escapeAttribute = (value) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+
+export async function withFastMainImage(code) {
+  const tag = code?.html.match(MAIN_IMG)?.[0];
+  const src = tag && attribute(tag, "src");
+  if (!src || attribute(tag, "srcset")) return code;
+
+  const cms = new URL(process.env.STRAPI_URL || process.env.NEXT_PUBLIC_STRAPI_URL || "https://cms.pfecglobal.in");
+  let url;
+  try {
+    url = new URL(src);
+  } catch {
+    return code;
+  }
+  if (url.hostname !== cms.hostname || !/\.(png|webp|jpe?g)$/i.test(url.pathname)) return code;
+
+  // imageInfo reads the CMS file, so it is only loaded here (server side, when there is such a picture)
+  const { imageSize } = await import("@/lib/imageInfo");
+  const size = await imageSize(src);
+  if (!size) return code;
+
+  // The widths below the picture's own width, and the next one up (next/image never enlarges, it sends the original)
+  const widths = [...WIDTHS.filter((w) => w < size.width), WIDTHS.find((w) => w >= size.width) ?? WIDTHS.at(-1)];
+  const optimized = (w) => `/_next/image/?url=${encodeURIComponent(src)}&w=${w}&q=75`;
+  const srcSet = widths.map((w) => `${optimized(w)} ${w}w`).join(", ");
+  const sizes = attribute(tag, "sizes") ?? "100vw";
+  const style = `${(attribute(tag, "style") ?? "").replace(/;?\s*$/, "")}${attribute(tag, "style") ? ";" : ""}aspect-ratio:${size.width} / ${size.height}`;
+
+  let newTag = ["src", "sizes", "style"].reduce(withoutAttribute, tag);
+  newTag = newTag.replace(
+    /^<img\b/i,
+    `<img src="${escapeAttribute(optimized(widths.at(-1)))}" srcset="${escapeAttribute(srcSet)}" sizes="${escapeAttribute(sizes)}" style="${escapeAttribute(style)}"`,
+  );
+  return {
+    ...code,
+    html: code.html.replace(tag, () => newTag),
+    preload: { ...code.preload, mainImage: { src: optimized(widths.at(-1)), srcSet, sizes } },
+  };
+}

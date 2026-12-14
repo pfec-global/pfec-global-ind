@@ -1,7 +1,7 @@
 import { getFromStrapi, toImage } from "@/lib/strapi";
 import { toLeaderCards } from "@/lib/leadershipPage";
 import { toAwardCards } from "@/lib/awardPage";
-import { prepareCustomCode } from "@/lib/customCode";
+import { prepareCustomCode, withFastMainImage } from "@/lib/customCode";
 
 // Home page content from Strapi (GET /api/homepage), reshaped into the props of the home page sections.
 // Every value is optional: a section, heading or list that is missing or empty comes back as undefined,
@@ -222,6 +222,10 @@ export async function getHomeSections() {
     const data = mappers[name](section);
     result.all[name] = [...(result.all[name] ?? []), data];
     if (!result[name]) result[name] = data;
+  }
+  // The hero banner's main picture: space kept, served smaller and downloaded first (see withFastMainImage)
+  if (result.hero?.customCode) {
+    result.hero = { ...result.hero, customCode: await withFastMainImage(result.hero.customCode) };
   }
   return result;
 }

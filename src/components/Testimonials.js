@@ -139,17 +139,21 @@ export default function Testimonials({ items = testimonials, heading, subheading
           ))}
         </div>
 
-        {/* Dots - one per page, left out when everything fits on one page */}
+        {/* Dots - one per page, left out when everything fits on one page.
+            Each button is a 24 x 24px tap area (big enough for a finger - accessibility minimum) with the small dot
+            drawn in its middle, so the dots look the same as before */}
         {pages > 1 && (
-          <div className="mt-4 flex justify-center gap-2">
+          <div className="mt-2 flex justify-center">
             {Array.from({ length: pages }, (_, i) => (
               <button
                 key={i}
                 type="button"
                 aria-label={`Go to testimonials page ${i + 1}`}
                 onClick={() => goTo(i)}
-                className={`h-2 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-accent" : "w-2 bg-ink/15"}`}
-              />
+                className="flex h-6 min-w-6 items-center justify-center px-1"
+              >
+                <span className={`block h-2 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-accent" : "w-2 bg-ink/15"}`} />
+              </button>
             ))}
           </div>
         )}

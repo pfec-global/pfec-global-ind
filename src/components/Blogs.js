@@ -133,15 +133,19 @@ export default function Blogs({ items = posts }) {
         </motion.div>
 
         {/* Dots - one per page */}
-        <div className="mt-4 flex justify-center gap-2">
+        {/* Each button is a 24 x 24px tap area (big enough for a finger - accessibility minimum) with the small dot
+            drawn in its middle, so the dots look the same as before */}
+        <div className="mt-2 flex justify-center">
           {Array.from({ length: pages }, (_, i) => (
             <button
               key={i}
               type="button"
               aria-label={`Go to blog page ${i + 1}`}
               onClick={() => goTo(i)}
-              className={`h-2 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-accent" : "w-2 bg-ink/15"}`}
-            />
+              className="flex h-6 min-w-6 items-center justify-center px-1"
+            >
+              <span className={`block h-2 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-accent" : "w-2 bg-ink/15"}`} />
+            </button>
           ))}
         </div>
       </div>

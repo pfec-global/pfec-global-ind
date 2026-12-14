@@ -1,4 +1,77 @@
 import { cache } from "react";
+import { cacheLife } from "next/cache";
+
+// The first bytes of a picture (up to 64 KB): enough for its size and type, without downloading all of it.
+// A normal download, stopped once the start of the file has arrived. (Not a "Range" request: the CMS server
+// answers those with a broken response when the range is longer than a small file.)
+// Returns null when the picture cannot be read.
+async function readStart(url) {
+  const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+  if (!response.ok || !response.body) return null;
+  const reader = response.body.getReader();
+  const parts = [];
+  let size = 0;
+  while (size < 65536) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    size += value.length;
+  }
+  reader.cancel().catch(() => {});
+  const bytes = new Uint8Array(size);
+  parts.reduce((offset, part) => (bytes.set(part, offset), offset + part.length), 0);
+  return bytes;
+}
+
+// The size of a picture in pixels, { width, height }, read from the start of its file (PNG, WebP or JPEG),
+// or null when it cannot be read. Used to reserve a picture's space before it has downloaded.
+// Cached: a CMS file never changes (a new upload gets a new address), so a size is read once and kept;
+// a failed read is tried again after a few minutes.
+export async function imageSize(url) {
+  "use cache";
+  let found = null;
+  try {
+    const bytes = url ? await readStart(url) : null;
+    if (bytes) found = sizeFromHeader(bytes);
+  } catch {
+    found = null;
+  }
+  cacheLife(found ? "max" : "minutes");
+  return found;
+}
+
+function sizeFromHeader(b) {
+  const text = (start, length) => String.fromCharCode(...b.subarray(start, start + length));
+  const u16be = (i) => (b[i] << 8) | b[i + 1];
+  const u32be = (i) => ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0;
+  const u24le = (i) => b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
+  const valid = (width, height) => (width > 0 && height > 0 ? { width, height } : null);
+
+  // PNG: the IHDR chunk right after the signature holds width and height
+  if (b[0] === 0x89 && text(1, 3) === "PNG") return valid(u32be(16), u32be(20));
+  // WebP: "RIFF" .... "WEBP", then one of three kinds of first chunk
+  if (text(0, 4) === "RIFF" && text(8, 4) === "WEBP") {
+    const chunk = text(12, 4);
+    if (chunk === "VP8X") return valid(u24le(24) + 1, u24le(27) + 1);
+    if (chunk === "VP8 ") return valid(((b[27] << 8) | b[26]) & 0x3fff, ((b[29] << 8) | b[28]) & 0x3fff);
+    if (chunk === "VP8L") {
+      const bits = b[21] | (b[22] << 8) | (b[23] << 16) | (b[24] << 24);
+      return valid((bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1);
+    }
+    return null;
+  }
+  // JPEG: walk the markers to the "start of frame" one (SOF0-SOF15, except DHT/JPG/DAC)
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    for (let i = 2; i + 9 < b.length; ) {
+      if (b[i] !== 0xff) return null;
+      const marker = b[i + 1];
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return valid(u16be(i + 7), u16be(i + 5));
+      i += 2 + u16be(i + 2);
+    }
+  }
+  return null;
+}
+
 
 // Does a picture have see-through parts? The country banners in Strapi come in two kinds: plain photos, and
 // finished designs (their own frame, flag and slanted stripes) with see-through edges. A design must be drawn as
@@ -12,22 +85,8 @@ import { cache } from "react";
 export const hasSeeThroughParts = cache(async function hasSeeThroughParts(url) {
   if (!url) return false;
   try {
-    // A normal download, stopped once the start of the file has arrived. (Not a "Range" request: the CMS server
-    // answers those with a broken response when the range is longer than a small file.)
-    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(5000) });
-    if (!response.ok || !response.body) return false;
-    const reader = response.body.getReader();
-    const parts = [];
-    let size = 0;
-    while (size < 65536) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      parts.push(value);
-      size += value.length;
-    }
-    reader.cancel().catch(() => {});
-    const bytes = new Uint8Array(size);
-    parts.reduce((offset, part) => (bytes.set(part, offset), offset + part.length), 0);
+    const bytes = await readStart(url);
+    if (!bytes) return false;
     const text = (start, length) => String.fromCharCode(...bytes.subarray(start, start + length));
 
     // PNG: 8-byte signature, then the IHDR chunk; the colour type is byte 25

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import * as motion from "motion/react-client";
 import { fadeUp } from "@/lib/motion";
 import HighlightText from "@/components/HighlightText";
@@ -34,7 +34,9 @@ const groups = [
 export function CertShineStyle() {
   return (
     <style href="cert-shine" precedence="default">
-      {"@keyframes cert-shine { 0% { background-position: 150% 0; } 60%, 100% { background-position: -50% 0; } }"}
+      {/* The band of light is moved with transform (not background-position): the graphics card moves it, so the
+          logos are not redrawn on every frame while it sweeps (Lighthouse: "non-composited animations") */}
+      {"@keyframes cert-shine { 0% { transform: translateX(-90%); } 60%, 100% { transform: translateX(30%); } }"}
     </style>
   );
 }
@@ -44,6 +46,9 @@ export function CertShineStyle() {
 // index: its place in the section, so the logos pop in and float one after another.
 // className: the height the logo is drawn at.
 export function CertLogo({ logo: { coin, alt, ...logo }, index, className }) {
+  // The mask (step 4) is a small optimised copy of the logo (AVIF/WebP, about 384px wide), like the picture itself -
+  // a CSS url() of the original file would download the full PNG (up to 450 KB for the ICEF badge)
+  const mask = `url("${getImageProps({ src: logo.src, alt: "", width: 192, height: Math.round((192 * logo.height) / logo.width) }).props.src}")`;
   return (
     // 1. Pops in with a small turn, one logo after another
     <motion.div
@@ -67,15 +72,15 @@ export function CertLogo({ logo: { coin, alt, ...logo }, index, className }) {
               so the light only shows on the logo, not on the empty space around it. */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 animate-[cert-shine_3.5s_ease-in-out_infinite] bg-[linear-gradient(110deg,transparent_35%,rgba(255,255,255,0.85)_50%,transparent_65%)] bg-size-[250%_100%] bg-no-repeat motion-reduce:hidden"
-            style={{
-              maskImage: `url("${logo.src}")`,
-              WebkitMaskImage: `url("${logo.src}")`,
-              maskSize: "100% 100%",
-              WebkitMaskSize: "100% 100%",
-              animationDelay: `${index * 0.5}s`,
-            }}
-          />
+            className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden"
+            style={{ maskImage: mask, WebkitMaskImage: mask, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" }}
+          >
+            {/* The band itself: a strip 2.5 times as wide as the logo, slid across it */}
+            <span
+              className="absolute inset-y-0 left-0 w-[250%] animate-[cert-shine_3.5s_ease-in-out_infinite] bg-[linear-gradient(110deg,transparent_35%,rgba(255,255,255,0.85)_50%,transparent_65%)]"
+              style={{ animationDelay: `${index * 0.5}s` }}
+            />
+          </span>
         </div>
       </div>
     </motion.div>
