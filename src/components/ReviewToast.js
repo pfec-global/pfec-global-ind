@@ -6,8 +6,8 @@ import { reviews } from "@/data/reviews";
 // Timings (ms): the first review comes once the page has settled. Each one stays while its progress bar fills
 // (SHOW_MS), slides away, and the next one comes GAP_MS later.
 const FIRST_DELAY = 5000;
-const SHOW_MS = 7000;
-const GAP_MS = 800;
+const SHOW_MS = 5000;
+const GAP_MS = 10000;
 // After the × closes a review, the next one waits this long (ms)
 const AFTER_CLOSE_MS = 15000;
 
