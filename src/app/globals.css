@@ -338,6 +338,16 @@ html:has(.branch-page) {
 [data-enter] {
   animation: enter-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/* The page title is usually the LCP element: an element that starts invisible only counts once it shows,
+   which a busy phone can hold back by seconds. So titles just slide up, visible from the first paint. */
+@keyframes enter-slide {
+  from {
+    transform: translateY(32px);
+  }
+}
+h1[data-enter] {
+  animation-name: enter-slide;
+}
 @media (prefers-reduced-motion: reduce) {
   [data-enter] {
     animation: none;
