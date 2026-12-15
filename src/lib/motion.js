@@ -21,6 +21,14 @@ export const fadeUpOnLoad = (delay = 0) => ({
   style: delay ? { animationDelay: `${delay}s` } : undefined,
 });
 
+// The same, but it only slides up - visible from the first paint, without the fade. For the page's largest element
+// (hero title or hero picture), which Lighthouse only counts as "Largest Contentful Paint" once it can be seen: a fade
+// from invisible holds that back. (h1 elements with fadeUpOnLoad already do this - h1[data-enter] in globals.css.)
+export const slideUpOnLoad = (delay = 0) => ({
+  "data-enter": "slide",
+  style: delay ? { animationDelay: `${delay}s` } : undefined,
+});
+
 // Fade in while growing slightly - for large images
 export const zoomIn = (delay = 0) => ({
   initial: { opacity: 0, scale: 0.94 },

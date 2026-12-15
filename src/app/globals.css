@@ -345,7 +345,8 @@ html:has(.branch-page) {
     transform: translateY(32px);
   }
 }
-h1[data-enter] {
+h1[data-enter],
+[data-enter="slide"] {
   animation-name: enter-slide;
 }
 @media (prefers-reduced-motion: reduce) {

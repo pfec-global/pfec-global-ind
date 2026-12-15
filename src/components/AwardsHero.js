@@ -1,6 +1,5 @@
 import Image from "next/image";
-import * as motion from "motion/react-client";
-import { fadeUp } from "@/lib/motion";
+import { slideUpOnLoad } from "@/lib/motion";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { PlaneRibbon } from "@/components/HeroDecorations";
 
@@ -9,8 +8,10 @@ export default function AwardsHero() {
     <section className="overflow-hidden bg-[#e8f8fc] pt-12 sm:pt-16 lg:pt-6">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
 
-        {/* Left Content */}
-        <motion.div {...fadeUp()} className="lg:pb-20">
+        {/* Left Content. Both halves play as soon as the page is drawn, in CSS, and only slide up (no fade): the
+            picture is the page's "Largest Contentful Paint", which the scroll fade (sent invisible, shown once the
+            JavaScript has loaded) held back by almost 2 seconds on phones. */}
+        <div {...slideUpOnLoad()} className="lg:pb-20">
           {/* Breadcrumbs: Home > About PFEC Global > Awards and Achievements */}
           <Breadcrumbs
             items={[
@@ -44,13 +45,10 @@ export default function AwardsHero() {
               <path d="M4 12h16m-6-6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </a>
-        </motion.div>
+        </div>
 
         {/* Right Hero Image */}
-        <motion.div
-          {...fadeUp(0.12)}
-          className="flex justify-center self-end lg:justify-end lg:pt-24"
-        >
+        <div {...slideUpOnLoad(0.12)} className="flex justify-center self-end lg:justify-end lg:pt-24">
           {/* Hover: the three bars grow taller one after another and the people zoom in a little from the bottom */}
           <div className="group relative aspect-[3/2] w-full max-w-[650px]">
             {/* The three slanted bars behind the people - same colours as in Key Highlights */}
@@ -72,7 +70,7 @@ export default function AwardsHero() {
                 country pages (DetailHero.js) - lg:pt-24 above makes room for it. Laptops only, like the other heroes. */}
             <PlaneRibbon className="bottom-full left-[8%] mb-2 hidden w-[55%] lg:block" />
           </div>
-        </motion.div>
+        </div>
 
       </div>
     </section>
