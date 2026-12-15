@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import FooterWithCms from "@/components/FooterWithCms";
 import ConsultationModal from "@/components/ConsultationModal";
 import NavigationProgress from "@/components/NavigationProgress";
+import { SITE_URL, siteOpenGraph } from "@/lib/siteMeta";
 import "./globals.css";
 
 // Google Analytics 4 measurement ID, from .env (NEXT_PUBLIC_GA_MEASUREMENT_ID). Empty: the tag is left out.
@@ -28,8 +29,15 @@ const yeseva = Yeseva_One({
 });
 
 export const metadata = {
+  // Lets image and page addresses below (and in every page) be written as paths, like /images/og-image.jpg
+  metadataBase: new URL(SITE_URL),
   title: "PFEC Global | Study Abroad & Visa",
   description: "From education to visas, we've got your back.",
+  // Link previews when a page is shared (src/lib/siteMeta.js). Pages without their own openGraph use these,
+  // with their own title and description.
+  openGraph: siteOpenGraph,
+  // X / Twitter: the big picture card. Its title, description and picture are copied from openGraph.
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }) {

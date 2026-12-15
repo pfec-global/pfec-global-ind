@@ -6,6 +6,7 @@ import MissionVision from "@/components/MissionVision";
 import Certifications from "@/components/Certifications";
 // import Recognitions from "@/components/Recognitions";
 import CoreValues from "@/components/CoreValues";
+import { siteOpenGraph } from "@/lib/siteMeta";
 
 // SEO tags of the About page (there is no About page in Strapi, so they are set here)
 const title = "About PFEC India | Trusted Study Abroad Consultants in India";
@@ -19,7 +20,8 @@ export const metadata = {
   description,
   keywords: "",
   alternates: { canonical: url },
-  openGraph: { type: "website", title, description, url },
+  // Keeps the site's shared preview settings (site name, default picture - src/lib/siteMeta.js)
+  openGraph: { ...siteOpenGraph, title, description, url },
 };
 
 export default function AboutPage() {

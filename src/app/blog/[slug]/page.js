@@ -5,6 +5,7 @@ import BlogPostHero from "@/components/BlogPostHero";
 import DetailBody from "@/components/DetailBody";
 import RelatedBlogs from "@/components/RelatedBlogs";
 import { plainText } from "@/components/HighlightText";
+import { siteOpenGraph } from "@/lib/siteMeta";
 
 // The page waits for the blog CMS on every visit while caching is switched off.
 // This tells Next.js that waiting is expected here. Remove it when caching is switched back on.
@@ -39,7 +40,15 @@ export async function generateMetadata({ params, searchParams }) {
     description,
     keywords: post.seo?.keywords,
     alternates: { canonical: url },
-    openGraph: { type: "article", title, description, url, images: post.image ? [{ url: post.image }] : undefined },
+    // The post's own picture, or else the site's default one (src/lib/siteMeta.js)
+    openGraph: {
+      ...siteOpenGraph,
+      type: "article",
+      title,
+      description,
+      url,
+      images: post.image ? [{ url: post.image, alt: title }] : siteOpenGraph.images,
+    },
   };
 }
 
