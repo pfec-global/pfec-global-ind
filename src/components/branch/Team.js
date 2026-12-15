@@ -5,13 +5,8 @@ import useLoopSlider from "./useLoopSlider";
 
 const AUTOPLAY_MS = 3500;
 
-// Photos are in public/images/branch/team, named after the person.
-const team = [
-  { name: "Kapil Kamar", role: ["Principal Migration Agent", "MARN 241861"] },
-  { name: "Tushar Chopra", role: ["Registered Migration Agent", "MARN 2418420"] },
-  { name: "Nic Soltani", role: ["Senior Registered Migration", "Agent - MARN 1387104"] },
-  { name: "Apurva Golani", role: ["Registered Migration Agent", "MARN 2518793"] },
-];
+// More counsellors than this and the cards slide (with arrows); this many or fewer simply sit side by side.
+const SLIDE_FROM = 4;
 
 function Arrow({ label, onClick, flip }) {
   return (
@@ -37,9 +32,41 @@ function Arrow({ label, onClick, flip }) {
   );
 }
 
-// The counsellors slider. branch is one entry of src/data/branches.js.
+// One counsellor: photo and name
+// fluid: takes the width of its grid column (the still layout) instead of the slider's fixed card width
+function Card({ name, photo, hidden, fluid }) {
+  return (
+    <li
+      aria-hidden={hidden || undefined}
+      className={`group shrink-0 overflow-hidden rounded-lg bg-white text-neutral-900 xl:rounded-[calc(0.6*var(--bu))] ${
+        fluid
+          ? "w-full max-w-[calc(17.3*var(--bu))]"
+          : "w-[calc(15*var(--bu))] sm:w-[calc(17*var(--bu))] xl:w-[calc(17.3*var(--bu))]"
+      }`}
+    >
+      <div className="relative h-[calc(18*var(--bu))] overflow-hidden bg-neutral-100 xl:h-[calc(19.9*var(--bu))]">
+        <Image
+          src={photo}
+          alt={name}
+          fill
+          sizes="(min-width: 1280px) 18rem, 17rem"
+          draggable={false}
+          className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+      </div>
+      <p className="px-3 py-3 text-center text-lg font-bold leading-snug text-accent xl:px-[calc(0.8*var(--bu))] xl:py-[calc(0.85*var(--bu))] xl:text-[length:calc(1.25*var(--bu))]">
+        {name}
+      </p>
+    </li>
+  );
+}
+
+// The branch's own counsellors (branch.counsellors in src/data/branches.js: name and photo), each on a card with
+// their name. branch is one entry of src/data/branches.js. Left out when the branch lists no counsellors.
 export default function Team({ branch }) {
+  const team = branch.counsellors ?? [];
   const count = team.length;
+  const slider = count >= SLIDE_FROM;
   // The list is rendered twice so the track can loop without a visible jump.
   const {
     animate,
@@ -49,7 +76,9 @@ export default function Team({ branch }) {
     prev,
     handleTransitionEnd,
     setPaused,
-  } = useLoopSlider(count, AUTOPLAY_MS);
+  } = useLoopSlider(count, slider ? AUTOPLAY_MS : 0);
+
+  if (count === 0) return null;
 
   return (
     <section id="team" className="overflow-hidden bg-accent text-white">
@@ -80,53 +109,39 @@ export default function Team({ branch }) {
             </svg>
           </a>
 
-          <div className="mt-7 flex gap-4 xl:mt-[calc(3.9*var(--bu))] xl:gap-[calc(1.5*var(--bu))]">
-            <Arrow label="Previous counsellor" onClick={prev} />
-            <Arrow label="Next counsellor" onClick={next} flip />
-          </div>
+          {slider && (
+            <div className="mt-7 flex gap-4 xl:mt-[calc(3.9*var(--bu))] xl:gap-[calc(1.5*var(--bu))]">
+              <Arrow label="Previous counsellor" onClick={prev} />
+              <Arrow label="Next counsellor" onClick={next} flip />
+            </div>
+          )}
         </div>
 
         <div className="min-w-0 overflow-hidden">
-          <ul
-            onTransitionEnd={handleTransitionEnd}
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            {...dragProps}
-            style={trackStyle}
-            className={`flex cursor-grab touch-pan-y select-none gap-4 active:cursor-grabbing [--step:calc(16*var(--bu))] sm:[--step:calc(18*var(--bu))] xl:gap-[calc(1.55*var(--bu))] xl:[--step:calc(18.85*var(--bu))] ${
-              animate ? "transition-transform duration-700 ease-out" : ""
-            }`}
-          >
-            {[...team, ...team].map(({ name, role }, i) => (
-              <li
-                key={i}
-                aria-hidden={i >= count}
-                className="group w-[calc(15*var(--bu))] shrink-0 overflow-hidden rounded-lg bg-white text-neutral-900 sm:w-[calc(17*var(--bu))] xl:w-[calc(17.3*var(--bu))] xl:rounded-[calc(0.6*var(--bu))]"
-              >
-                <div className="relative h-[calc(18*var(--bu))] overflow-hidden bg-neutral-100 xl:h-[calc(19.9*var(--bu))]">
-                  <Image
-                    src={`/images/branch/team/${name}.png`}
-                    alt={name}
-                    fill
-                    sizes="(min-width: 1280px) 18rem, 17rem"
-                    draggable={false}
-                    className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                </div>
-                <div className="px-3 pb-3 pt-2 xl:px-[calc(0.8*var(--bu))] xl:pb-[calc(0.75*var(--bu))] xl:pt-[calc(0.45*var(--bu))]">
-                  <p className="text-lg font-bold text-accent xl:text-[length:calc(1.35*var(--bu))]">
-                    {name}
-                  </p>
-                  <div className="mt-1 h-px w-32 bg-accent/70 xl:w-[calc(9.5*var(--bu))]" />
-                  <p className="mt-2 text-sm leading-snug xl:mt-[calc(0.6*var(--bu))] xl:text-[length:calc(1*var(--bu))] xl:leading-[calc(1.25*var(--bu))]">
-                    {role[0]}
-                    <br />
-                    {role[1]}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {slider ? (
+            // The list is rendered twice so the track can loop without a visible jump
+            <ul
+              onTransitionEnd={handleTransitionEnd}
+              onMouseEnter={() => setPaused(true)}
+              onMouseLeave={() => setPaused(false)}
+              {...dragProps}
+              style={trackStyle}
+              className={`flex cursor-grab touch-pan-y select-none gap-4 active:cursor-grabbing [--step:calc(16*var(--bu))] sm:[--step:calc(18*var(--bu))] xl:gap-[calc(1.55*var(--bu))] xl:[--step:calc(18.85*var(--bu))] ${
+                animate ? "transition-transform duration-700 ease-out" : ""
+              }`}
+            >
+              {[...team, ...team].map((person, i) => (
+                <Card key={i} {...person} hidden={i >= count} />
+              ))}
+            </ul>
+          ) : (
+            // Side by side, up to 3 in a row (2 on tablets, 1 on phones), sharing the width
+            <ul className="grid grid-cols-1 justify-items-center gap-4 sm:grid-cols-2 sm:justify-items-start xl:grid-cols-3 xl:gap-[calc(1.55*var(--bu))]">
+              {team.map((person) => (
+                <Card key={person.name} {...person} fluid />
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </section>

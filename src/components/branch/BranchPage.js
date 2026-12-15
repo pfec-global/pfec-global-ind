@@ -61,12 +61,15 @@ export default function BranchPage({ branch }) {
         <Reveal>
           <Hero branch={branch} />
         </Reveal>
-        {/* The events wait for Strapi; the rest of the page does not wait for them */}
-        <Suspense fallback={null}>
-          <Reveal>
-            <BranchEvents />
-          </Reveal>
-        </Suspense>
+        {/* The events wait for Strapi; the rest of the page does not wait for them.
+            hideEvents in src/data/branches.js leaves this section out (Ahmedabad, Pune). */}
+        {!branch.hideEvents && (
+          <Suspense fallback={null}>
+            <Reveal>
+              <BranchEvents />
+            </Reveal>
+          </Suspense>
+        )}
         {/* hideTestimonials in src/data/branches.js leaves this section out (Pune); testimonials there are the
             branch's own (Ahmedabad), the others show the built-in ones */}
         {!branch.hideTestimonials && (

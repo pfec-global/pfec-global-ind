@@ -49,6 +49,8 @@ const useDesktop = () =>
 const STEP_UNITS = 3.5;
 const TOTAL_UNITS = steps.length * STEP_UNITS + 1;
 const at = (units) => units / TOTAL_UNITS;
+// How long the page must be still (ms) before the hold is removed
+const IDLE_MS = 300;
 const ease = [0.22, 1, 0.36, 1];
 // Plays when the list is a little way into the screen, once per visit
 const viewport = { once: true, margin: "0px 0px -15% 0px" };
@@ -127,18 +129,39 @@ export default function HowItWorks() {
     if (value >= 1) finished.current = true;
   });
 
+  // Removed only once the section is off screen AND the page has stopped scrolling: changing the page height (and
+  // scrolling back by it) in the middle of a scroll interrupts it, which shows as a jerk on the next section.
   useEffect(() => {
     if (!desktop || done) return;
     const section = ref.current;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting || !finished.current) return;
+    let outside = false;
+    let timer;
+    const release = () => {
+      if (!outside || !finished.current) return;
       const box = section.getBoundingClientRect();
       // Above the screen: the page below moves up when the section gets shorter, so remember its height
       removed.current = box.bottom <= 0 ? box.height : null;
+      // Chrome and Firefox would also correct the scroll by themselves ("scroll anchoring"), and the two corrections
+      // together move the page; it is turned off for this one change, and the correction below is the only one
+      if (removed.current !== null) document.documentElement.style.overflowAnchor = "none";
       setDone(true);
+    };
+    // Waits for a short pause in the scrolling, restarted by every scroll
+    const releaseWhenStill = () => {
+      clearTimeout(timer);
+      timer = setTimeout(release, IDLE_MS);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      outside = !entry.isIntersecting;
+      if (outside) releaseWhenStill();
     });
     observer.observe(section);
-    return () => observer.disconnect();
+    window.addEventListener("scroll", releaseWhenStill, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", releaseWhenStill);
+      clearTimeout(timer);
+    };
   }, [desktop, done]);
 
   // Scroll by the height that was removed above the screen, so what is on screen stays exactly where it was
@@ -149,6 +172,7 @@ export default function HowItWorks() {
       behavior: "instant",
     });
     removed.current = null;
+    requestAnimationFrame(() => document.documentElement.style.removeProperty("overflow-anchor"));
   }, [done]);
 
   const pinned = desktop && !done;

@@ -4,6 +4,8 @@
 
 export const branches = {
   ahmedabad: {
+    // Leaves out the "Upcoming Events" section on this branch page
+    hideEvents: true,
     // The student stories of this branch (photos in public/images/testimonial/ahmedabad/); see src/components/branch/Testimonials.js
     testimonials: [
       {
@@ -36,6 +38,15 @@ export const branches = {
         name: "Franjo Pious",
         course: "Chemnitz University of Technology",
       },
+    ],
+    // The "Your counsellors at PFEC <city>" section (src/components/branch/Team.js): name and photo of each
+    // counsellor. Photos in public/images/counselor/<city>/, cropped to the card (600x690).
+    counsellors: [
+      { name: "Karsh Mahendrabhai Panchal", photo: "/images/counselor/ahmedabad/karsh-panchal.webp" },
+      { name: "Minaxi RahulSingh Rajput", photo: "/images/counselor/ahmedabad/minaxi-rajput.webp" },
+      { name: "Prakruti Patel", photo: "/images/counselor/ahmedabad/prakruti-patel.webp" },
+      { name: "Priyanka Chandwani", photo: "/images/counselor/ahmedabad/priyanka-chandwani.webp" },
+      { name: "Sakshi Jain", photo: "/images/counselor/ahmedabad/sakshi-jain.webp" },
     ],
     city: "Ahmedabad",
     region: "Gujarat",
@@ -97,6 +108,13 @@ export const branches = {
         course: "University of Dundee | Scotland\nJanuary 2026 Intake",
       },
     ],
+    // The "Your counsellors at PFEC <city>" section (src/components/branch/Team.js): name and photo of each
+    // counsellor. Photos in public/images/counselor/<city>/, cropped to the card (600x690).
+    counsellors: [
+      { name: "Priyam Ghosh", photo: "/images/counselor/kolkata/priyam-ghosh.webp" },
+      { name: "Prantika Das", photo: "/images/counselor/kolkata/prantika-das.webp" },
+      { name: "Komal Roy", photo: "/images/counselor/kolkata/komal-roy.webp" },
+    ],
     city: "Kolkata",
     region: "West Bengal",
     language: "Bengali",
@@ -126,8 +144,15 @@ export const branches = {
   },
 
   pune: {
+    // Leaves out the "Upcoming Events" section on this branch page
+    hideEvents: true,
     // No student testimonials section on this page (set to true to hide it on any branch)
     hideTestimonials: true,
+    // The "Your counsellors at PFEC <city>" section (src/components/branch/Team.js): name and photo of each
+    // counsellor. Photos in public/images/counselor/<city>/, cropped to the card (600x690).
+    counsellors: [
+      { name: "Shalini Jain", photo: "/images/counselor/pune/shalini-jain.webp" },
+    ],
     city: "Pune",
     region: "Maharashtra",
     language: "Marathi",
