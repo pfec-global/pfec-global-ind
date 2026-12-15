@@ -5,10 +5,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { LuCircleCheck, LuGlobe, LuHouse, LuMail, LuPhone, LuX } from "react-icons/lu";
+import {
+  LuArrowRight,
+  LuCircleCheck,
+  LuClock,
+  LuGlobe,
+  LuHouse,
+  LuMail,
+  LuMapPin,
+  LuNavigation,
+  LuPhone,
+  LuX,
+} from "react-icons/lu";
 import { readLeadDetails, takeLeadSent } from "@/lib/leadForm";
 import FlagWheel from "@/components/FlagWheel";
 import { destinations } from "@/data/countries";
+import { branches } from "@/data/branches";
 
 const TOAST_MS = 5000; // how long the toast stays before closing by itself
 
@@ -24,7 +36,7 @@ const TICK_LOOP = {
 
 // true: the page only opens right after the form was sent (anything else goes to the home page).
 // false: anyone can open /thank-you/ directly.
-const LOCKED = true;
+const LOCKED = false;
 
 // The mark is taken away when read, so it is read once per page load and kept here
 let leadSent;
@@ -76,6 +88,70 @@ function HeroBackground({ still }) {
   );
 }
 
+// The visitor's nearest office (picked in the form), as a wide strip under the hero: a welcome to visit, its
+// address, phone, email and hours, and links to the branch's own page (/study-abroad-consultant-in-<city>/) and to
+// directions in Google Maps. Details on the left and buttons on the right on desktop; stacked on phones.
+function BranchBox({ branch, branchKey }) {
+  const { city } = branch;
+  const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(branch.mapQuery)}`;
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 rounded-2xl bg-white p-6 text-left shadow-[0_10px_30px_rgba(0,0,0,0.18)] sm:p-7 lg:flex-row lg:items-center lg:gap-10">
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-bold uppercase tracking-wider text-indigo">Your nearest office</p>
+        <p className="mt-1 font-jakarta text-xl font-bold text-ink">PFEC Global {city}</p>
+        <p className="mt-1 text-sm leading-relaxed text-ink/75">
+          Prefer to talk face to face? You&apos;re always welcome at our {city} office for a free one-on-one counselling
+          session &ndash; our team would love to meet you.
+        </p>
+        <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-neutral-200 pt-4 text-[13px] text-neutral-700">
+          <li className="flex gap-2">
+            <LuMapPin className="mt-0.5 h-4 w-4 shrink-0 text-indigo" aria-hidden="true" />
+            <span>{branch.addressLines.join(" ")}</span>
+          </li>
+          <li className="flex items-center gap-2">
+            <LuPhone className="h-4 w-4 shrink-0 text-indigo" aria-hidden="true" />
+            <a href={branch.phoneHref} className="whitespace-nowrap font-semibold text-ink hover:text-accent">
+              {branch.phone}
+            </a>
+          </li>
+          {branch.email && (
+            <li className="flex min-w-0 items-center gap-2">
+              <LuMail className="h-4 w-4 shrink-0 text-indigo" aria-hidden="true" />
+              <a href={`mailto:${branch.email}`} className="break-all font-semibold text-ink hover:text-accent">
+                {branch.email}
+              </a>
+            </li>
+          )}
+          {branch.hours?.length > 0 && (
+            <li className="flex gap-2">
+              <LuClock className="mt-0.5 h-4 w-4 shrink-0 text-indigo" aria-hidden="true" />
+              <span>{branch.hours.join(" · ")}</span>
+            </li>
+          )}
+        </ul>
+      </div>
+      <div className="flex shrink-0 flex-col gap-2 sm:flex-row lg:w-56 lg:flex-col">
+        <Link
+          href={`/study-abroad-consultant-in-${branchKey}/`}
+          className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-indigo px-4 py-3 text-sm font-semibold text-white transition duration-300 hover:opacity-90"
+        >
+          Visit PFEC {city}
+          <LuArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+        <a
+          href={directions}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-indigo/25 px-4 py-3 text-sm font-semibold text-indigo transition duration-300 hover:bg-indigo/5"
+        >
+          <LuNavigation className="h-4 w-4" aria-hidden="true" />
+          Get directions
+        </a>
+      </div>
+    </div>
+  );
+}
+
 export default function ThankYou() {
   const router = useRouter();
   // null on the server and while the page loads, then true/false in the browser
@@ -84,6 +160,9 @@ export default function ThankYou() {
   const details = useSyncExternalStore(noSubscribe, readDetails, () => null);
   const firstName = details?.name?.split(/\s+/)[0];
   const office = details?.answers?.find((answer) => answer.label === OFFICE_LABEL)?.value;
+  // The branch of the office the visitor picked (Ahmedabad, Kolkata, Pune - src/data/branches.js), if it has one
+  const branchKey = office?.trim().toLowerCase();
+  const branch = branchKey ? branches[branchKey] : null;
   const answers = details?.answers?.filter((answer) => answer.label !== OFFICE_LABEL) ?? [];
   // "+919876543210" -> "+91 98765 43210"
   const phone = details?.mobile?.replace(/^\+91(\d{5})(\d{5})$/, "+91 $1 $2");
@@ -109,7 +188,11 @@ export default function ThankYou() {
     <>
       {/* Indigo band with a faint wave along the bottom (a see-through white picture, so it only shows on a dark
           background). public/images/thank-you/shapes.png is no longer used: it clashed with the flag wheel. */}
-      <section className="relative flex min-h-[60vh] items-center overflow-hidden bg-indigo px-4 py-16 sm:px-6">
+      <section
+        className={`relative flex min-h-[60vh] items-center overflow-hidden bg-indigo px-4 pt-16 sm:px-6 ${
+          branch ? "pb-28" : "pb-16"
+        }`}
+      >
         <HeroBackground still={reduceMotion} />
         <Image
           src="/images/thank-you/wave.png"
@@ -272,6 +355,13 @@ export default function ThankYou() {
           </div>
         </div>
       </section>
+
+      {/* The office the visitor picked: a wide strip that overlaps the bottom of the hero */}
+      {branch && (
+        <div className="relative z-10 -mt-20 px-4 sm:px-6">
+          <BranchBox branch={branch} branchKey={branchKey} />
+        </div>
+      )}
 
       {/* Toast, top right, above the sticky navbar (z-50) */}
       <div

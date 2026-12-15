@@ -195,7 +195,7 @@ const readCookie = (name) => {
 //     "referral"): that is not a real source, so the lead is then recorded as website / organic, with the page as
 //     the campaign.
 //   zf_redirect_url: the thank-you page (NEXT_PUBLIC_ZOHO_LEAD_FORM_REDIRECT_URL, or /thank-you/), with the same UTM
-//     values in its address (empty ones left out), e.g. /thank-you/?utm_source=facebook&utm_medium=cpc
+//     values in its address except utm_campaign (empty ones left out), e.g. /thank-you/?utm_source=facebook&utm_medium=cpc
 export function leadTrackingValues() {
   const pageUrl = `${window.location.origin}${window.location.pathname}`;
   const params = new URLSearchParams(window.location.search);
@@ -209,7 +209,8 @@ export function leadTrackingValues() {
     utm = { utm_source: "website", utm_medium: "organic", utm_campaign: pageUrl, utm_term: "", utm_content: "" };
   }
   const thankYou = new URL(REDIRECT_URL || THANK_YOU_PATH, window.location.origin);
-  UTM_FIELDS.forEach((name) => utm[name] && thankYou.searchParams.set(name, utm[name]));
+  // utm_campaign is sent to Zoho with the lead, but left out of the thank-you page's address
+  UTM_FIELDS.forEach((name) => name !== "utm_campaign" && utm[name] && thankYou.searchParams.set(name, utm[name]));
   return { zf_referrer_name: pageUrl, zf_redirect_url: thankYou.href, zc_gad: "", ...utm };
 }
 
