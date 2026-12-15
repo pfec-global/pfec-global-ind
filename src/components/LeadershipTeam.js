@@ -1,6 +1,6 @@
 import Image from "next/image";
 import * as motion from "motion/react-client";
-import { fadeUp } from "@/lib/motion";
+import { fadeUp, fadeUpOnLoad } from "@/lib/motion";
 import HeroDecorations from "@/components/HeroDecorations";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { FaLinkedin } from "react-icons/fa";
@@ -64,22 +64,27 @@ export default function LeadershipTeam({
   decorations = false,
   breadcrumbs,
 }) {
+  // At the top of its own page (the leadership page passes breadcrumbs) rather than a section of another page
+  const pageTop = Boolean(breadcrumbs);
+  const Wrapper = pageTop ? "div" : motion.div;
+  const Heading = pageTop ? "h1" : "h2";
+  const headingEnter = pageTop ? fadeUpOnLoad() : {};
   return (
     <section className={`${background} py-12 sm:py-16 lg:py-20 ${decorations ? "relative overflow-hidden" : ""}`}>
       {decorations && <HeroDecorations />}
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
 
         {breadcrumbs && (
-          <motion.div {...fadeUp()} className="mb-6">
+          <div {...fadeUpOnLoad()} className="mb-6">
             <Breadcrumbs items={breadcrumbs} center />
-          </motion.div>
+          </div>
         )}
 
-        {/* Heading */}
-        <motion.div
-          {...fadeUp()}
-          className="mx-auto max-w-3xl text-center"
-        >
+        {/* Heading. At the top of its own page (with breadcrumbs) it is the page's h1 and plays as soon as the page is
+            drawn, in CSS (fadeUpOnLoad): the title only slides up, visible from the first paint. It is the page's
+            "Largest Contentful Paint", which the scroll fade (sent invisible, shown once the JavaScript has loaded)
+            held back by over 2 seconds on phones. Further down a page (home) it fades in on scroll, as an h2. */}
+        <Wrapper {...(pageTop ? {} : fadeUp())} className="mx-auto max-w-3xl text-center">
           {heading === undefined ? (
             <>
               {/* Small red label - left out on the leadership page, where the breadcrumb above already names the page */}
@@ -89,26 +94,28 @@ export default function LeadershipTeam({
                 </span>
               )}
 
-              <h2 className="text-2xl font-bold leading-tight text-[#17318f] sm:text-3xl lg:text-[32px]">
+              <Heading {...headingEnter} className="text-2xl font-bold leading-tight text-[#17318f] sm:text-3xl lg:text-[32px]">
                 Rich with Experience. Fueled by Passion.
                 <br />
                 Driven by the Dreams of Study Abroad
                 <br className="hidden sm:block" />
                 Aspirants.
-              </h2>
+              </Heading>
             </>
           ) : (
             heading && (
-              <h2 className="text-2xl font-bold leading-tight text-[#17318f] sm:text-3xl lg:text-[32px]"><HighlightText text={heading} /></h2>
+              <Heading {...headingEnter} className="text-2xl font-bold leading-tight text-[#17318f] sm:text-3xl lg:text-[32px]">
+                <HighlightText text={heading} />
+              </Heading>
             )
           )}
 
           {subheading !== null && (
-            <p className="mt-4 text-sm text-black/80 sm:text-base">
+            <p {...(pageTop ? fadeUpOnLoad(0.15) : {})} className="mt-4 text-sm text-black/80 sm:text-base">
               {subheading ?? "Meet the team that spearheads PFEC Global."}
             </p>
           )}
-        </motion.div>
+        </Wrapper>
 
         {/* Leadership Cards */}
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:gap-7">
