@@ -1,6 +1,12 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Image from "next/image";
 import * as motion from "motion/react-client";
 import {
@@ -14,18 +20,17 @@ import {
 // Icons are in public/images/branch/how_it_work; each title is split into its two lines, as in the design.
 const steps = [
   { icon: "1.png", title: ["Request a callback", "through the form"] },
-  { icon: "2.png", title: ["Our team contacts you to", "understand your needs"] },
+  {
+    icon: "2.png",
+    title: ["Our team contacts you to", "understand your needs"],
+  },
   { icon: "3.png", title: ["We recommend the", "right IELTS option"] },
   { icon: "4.png", title: ["Availability Check", "and Registration"] },
 ];
 
-// Desktop timeline, in "units" of scroll while the section is held on screen: each step takes
-// 1 unit to appear, then its line fills for 2.5 units until the next step; the button follows the last step.
-const STEP_UNITS = 3.5;
-const TOTAL_UNITS = steps.length * STEP_UNITS + 0.5;
-const at = (units) => units / TOTAL_UNITS;
-
-// The section is held on screen (and the steps play with the scroll) only on desktop, where the steps sit in a row.
+// Desktop (steps in a row): the section stops on screen just below the navbar and the steps play with the scroll -
+// each step appears, then its line fills to the next; the button follows the last step. Then the page scrolls on.
+// Phones and tablets: the section scrolls normally and each step fades in as it comes into view.
 const DESKTOP = "(min-width: 1024px)";
 const subscribe = (callback) => {
   const query = matchMedia(DESKTOP);
@@ -33,7 +38,20 @@ const subscribe = (callback) => {
   return () => query.removeEventListener("change", callback);
 };
 const useDesktop = () =>
-  useSyncExternalStore(subscribe, () => matchMedia(DESKTOP).matches, () => false);
+  useSyncExternalStore(
+    subscribe,
+    () => matchMedia(DESKTOP).matches,
+    () => false,
+  );
+
+// Desktop timeline, in "units" of scroll while the section is held: each step takes 1 unit to appear,
+// then its line fills for 2.5 units until the next step; the button takes the last unit.
+const STEP_UNITS = 3.5;
+const TOTAL_UNITS = steps.length * STEP_UNITS + 1;
+const at = (units) => units / TOTAL_UNITS;
+const ease = [0.22, 1, 0.36, 1];
+// Plays when the list is a little way into the screen, once per visit
+const viewport = { once: true, margin: "0px 0px -15% 0px" };
 
 function StepContent({ icon, title, i, fill }) {
   return (
@@ -80,7 +98,6 @@ function ScrollStep({ step, i, progress, still }) {
   const opacity = useTransform(progress, [start, shown], [0, 1]);
   const y = useTransform(progress, [start, shown], [still ? 0 : 40, 0]);
   const fill = useTransform(progress, [shown, next], [0, 1]);
-
   return (
     <motion.li style={{ opacity, y }}>
       <StepContent {...step} i={i} fill={fill} />
@@ -88,111 +105,132 @@ function ScrollStep({ step, i, progress, still }) {
   );
 }
 
-const ctaContent = (
-  <>
-    <p className="text-sm text-neutral-800 xl:text-[length:calc(1*var(--bu))]">
-      Interested in Australia? We can check your eligibility and guide you on
-      the next steps for FREE!
-    </p>
-    {/* data-consultation: opens the consultation popup (ConsultationModal); without JavaScript it scrolls to the form */}
-    <a
-      href="#consultation"
-      data-consultation
-      className="mt-5 inline-flex items-center gap-3 rounded-lg bg-accent px-4 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90 xl:mt-[calc(1.4*var(--bu))] xl:px-[calc(1.15*var(--bu))] xl:py-[calc(0.95*var(--bu))] xl:text-[length:calc(1*var(--bu))]"
-    >
-      Check Eligibility
-      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M5 12h14M13 6l6 6-6 6" />
-      </svg>
-    </a>
-  </>
-);
-
-const listClass =
-  "mx-auto mt-10 grid max-w-[calc(97.5*var(--bu))] gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-0 xl:mt-[calc(3.6*var(--bu))]";
-
 export default function HowItWorks() {
   const ref = useRef(null);
   const desktop = useDesktop();
   const still = useReducedMotion();
-  // 0 when the section reaches the top of the screen, 1 when it is about to scroll away
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  // 0 when the section reaches the bottom of the navbar (80px from the top), 1 when it starts to scroll away
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 80px", "end end"],
+  });
   // The furthest point reached: scrolling back up never undoes a step that has already played.
-  // It starts from 0 again on every page load, so the animation plays once per visit.
   const progress = useMotionValue(0);
-  // Once every step has played the section stops being held on screen, so scrolling back up
-  // passes it normally instead of through a long still stretch.
+  // Once all 4 steps have played the stop is removed, so later passes (up or down) scroll straight through.
+  // It is removed only after the section has fully left the screen, so the change is never seen.
   const [done, setDone] = useState(false);
-  const heading = useRef(null);
-  const headingTop = useRef(null);
-
+  const finished = useRef(false);
+  // Height removed above the screen, to scroll back by (null when the section is below the screen)
+  const removed = useRef(null);
   useMotionValueEvent(scrollYProgress, "change", (value) => {
     if (value > progress.get()) progress.set(value);
-    if (value >= 1 && !done) {
-      headingTop.current = heading.current.getBoundingClientRect().top;
-      setDone(true);
-    }
+    if (value >= 1) finished.current = true;
   });
 
-  // Releasing the hold removes the extra height above, which would make the page jump:
-  // scroll by the same amount so the section stays exactly where it was on screen.
+  useEffect(() => {
+    if (!desktop || done) return;
+    const section = ref.current;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting || !finished.current) return;
+      const box = section.getBoundingClientRect();
+      // Above the screen: the page below moves up when the section gets shorter, so remember its height
+      removed.current = box.bottom <= 0 ? box.height : null;
+      setDone(true);
+    });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [desktop, done]);
+
+  // Scroll by the height that was removed above the screen, so what is on screen stays exactly where it was
   useLayoutEffect(() => {
-    if (!done || headingTop.current === null) return;
-    const shift = heading.current.getBoundingClientRect().top - headingTop.current;
-    window.scrollBy({ top: shift, behavior: "instant" });
-    headingTop.current = null;
+    if (!done || removed.current === null) return;
+    window.scrollBy({
+      top: ref.current.offsetHeight - removed.current,
+      behavior: "instant",
+    });
+    removed.current = null;
   }, [done]);
 
-  const ctaOpacity = useTransform(progress, [at(TOTAL_UNITS - 1), at(TOTAL_UNITS)], [0, 1]);
-  const ctaY = useTransform(progress, [at(TOTAL_UNITS - 1), at(TOTAL_UNITS)], [still ? 0 : 24, 0]);
   const pinned = desktop && !done;
+  const ctaOpacity = useTransform(
+    progress,
+    [at(TOTAL_UNITS - 1), at(TOTAL_UNITS)],
+    [0, 1],
+  );
+  const ctaY = useTransform(
+    progress,
+    [at(TOTAL_UNITS - 1), at(TOTAL_UNITS)],
+    [still ? 0 : 24, 0],
+  );
 
   return (
-    // On desktop the section is 260% of the screen tall; its content stays pinned on screen
-    // for the extra 160% of scrolling, which drives the steps.
-    <section id="how-it-works" ref={ref} className={`bg-white ${pinned ? "h-[260vh]" : ""}`}>
-      <div
-        className={
-          pinned
-            ? "sticky top-0 flex h-screen flex-col justify-center pt-[calc(4.25*var(--bu))] xl:pt-[calc(5.5*var(--bu))]"
-            : ""
-        }
-      >
+    // Desktop, until the steps have played: the section is 250% of the screen tall; its content sticks below the
+    // navbar for the extra scrolling, which drives the steps. The content sits at the top, so the heading is always in view.
+    <section
+      id="how-it-works"
+      ref={ref}
+      className={`bg-white ${pinned ? "h-[250vh]" : ""}`}
+    >
+      <div className={pinned ? "sticky top-20 h-[calc(100vh-5rem)]" : ""}>
         <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 xl:pb-[calc(3.8*var(--bu))] xl:pt-[calc(4.3*var(--bu))]">
-          <h2 ref={heading} className="text-center text-3xl font-bold text-[#290098] xl:text-[length:calc(1.95*var(--bu))]">
+          <h2 className="text-center text-3xl font-bold text-[#290098] xl:text-[length:calc(1.95*var(--bu))]">
             How Does it Work?
           </h2>
 
-          {desktop ? (
-            <>
-              <ol className={listClass}>
-                {steps.map((step, i) => (
-                  <ScrollStep key={step.icon} step={step} i={i} progress={progress} still={still} />
-                ))}
-              </ol>
-              <motion.div style={{ opacity: ctaOpacity, y: ctaY }} className="mt-12 text-center xl:mt-[calc(3.6*var(--bu))]">
-                {ctaContent}
-              </motion.div>
-            </>
-          ) : (
-            // Phones and tablets: each step fades in, one after another, as it scrolls into view
-            <>
-              <ol className={listClass}>
-                {steps.map((step, i) => (
-                  <motion.li
-                    key={step.icon}
-                    initial={{ opacity: 0, y: still ? 0 : 32 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-                    transition={{ duration: 0.6, delay: (i % 2) * 0.15, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <StepContent {...step} i={i} fill={1} />
-                  </motion.li>
-                ))}
-              </ol>
-              <div className="mt-12 text-center">{ctaContent}</div>
-            </>
-          )}
+          <ol className="mx-auto mt-10 grid max-w-[calc(97.5*var(--bu))] gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-0 xl:mt-[calc(3.6*var(--bu))]">
+            {steps.map((step, i) =>
+              desktop ? (
+                <ScrollStep
+                  key={step.icon}
+                  step={step}
+                  i={i}
+                  progress={progress}
+                  still={still}
+                />
+              ) : (
+                <motion.li
+                  key={step.icon}
+                  initial={{ opacity: 0, y: still ? 0 : 32 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={viewport}
+                  transition={{ duration: 0.6, delay: (i % 2) * 0.15, ease }}
+                >
+                  <StepContent {...step} i={i} fill={1} />
+                </motion.li>
+              ),
+            )}
+          </ol>
+
+          {/* Desktop: shows after the last step, with the scroll. Phones and tablets: always shown. */}
+          <motion.div
+            style={desktop ? { opacity: ctaOpacity, y: ctaY } : undefined}
+            className="mt-12 text-center xl:mt-[calc(3.6*var(--bu))]"
+          >
+            <p className="text-sm text-neutral-800 xl:text-[length:calc(1*var(--bu))]">
+              Interested in Australia? We can check your eligibility and guide
+              you on the next steps for FREE!
+            </p>
+            {/* data-consultation: opens the consultation popup (ConsultationModal); without JavaScript it scrolls to the form */}
+            <a
+              href="#consultation"
+              data-consultation
+              className="mt-5 inline-flex items-center gap-3 rounded-lg bg-accent px-4 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90 xl:mt-[calc(1.4*var(--bu))] xl:px-[calc(1.15*var(--bu))] xl:py-[calc(0.95*var(--bu))] xl:text-[length:calc(1*var(--bu))]"
+            >
+              Check Eligibility
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+          </motion.div>
         </div>
       </div>
     </section>
