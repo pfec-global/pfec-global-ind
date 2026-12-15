@@ -36,7 +36,7 @@ const TICK_LOOP = {
 
 // true: the page only opens right after the form was sent (anything else goes to the home page).
 // false: anyone can open /thank-you/ directly.
-const LOCKED = false;
+const LOCKED = true;
 
 // The mark is taken away when read, so it is read once per page load and kept here
 let leadSent;
