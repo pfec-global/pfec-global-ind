@@ -133,6 +133,18 @@ export const getBlogSections = safely(async () => {
   return [...groups.values()];
 });
 
+// Search on the blog list page: every post where each of the words is in the title or the category name, newest first.
+// "visa australia" finds "Student Visa for Australia" as well as a visa post in the category "Study in Australia".
+export const searchBlogs = safely(async (query) => {
+  const words = query.split(/\s+/).filter(Boolean).slice(0, 10);
+  return fetchAllPosts(
+    words.flatMap((word, i) => [
+      `filters[$and][${i}][$or][0][title][$containsi]=${encodeURIComponent(word)}`,
+      `filters[$and][${i}][$or][1][category][name][$containsi]=${encodeURIComponent(word)}`,
+    ])
+  );
+});
+
 // Category page: { name, slug, posts } with every post of the category, or null if the category does not exist.
 export const getBlogCategory = safely(async (slug) => {
   const safeSlug = encodeURIComponent(slug);

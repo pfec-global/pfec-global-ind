@@ -17,6 +17,7 @@ export default function BlogHero({
   description = DEFAULT_DESCRIPTION,
   breadcrumbs = [{ label: "Blog" }],
   showSearch = true,
+  searchQuery = "",
 }) {
   return (
     <section className="overflow-hidden bg-[#E4F6FA]">
@@ -35,12 +36,14 @@ export default function BlogHero({
             </motion.p>
           )}
 
-          {/* Search box - not connected yet: hook it up once the blogs come from real data */}
+          {/* Search box: opens /blog/?q=<words>, where the blog list page shows the matching posts (#results) */}
           {showSearch && (
-            <motion.form {...fadeUpOnLoad(0.2)} role="search" className="relative mt-6 max-w-xs">
+            <motion.form {...fadeUpOnLoad(0.2)} role="search" action="/blog/#results" className="relative mt-6 max-w-xs">
               <input
                 type="search"
                 name="q"
+                defaultValue={searchQuery}
+                maxLength={100}
                 placeholder="Search Topic"
                 aria-label="Search blog topics"
                 className="w-full rounded-lg border border-ink/10 bg-white py-3 pl-4 pr-11 text-sm shadow-sm outline-none transition focus:border-accent"
@@ -59,7 +62,8 @@ export default function BlogHero({
           )}
         </div>
 
-        <motion.div {...fadeUpOnLoad(0.3)} className="mx-auto w-full max-w-md md:max-w-none">
+        {/* Hover: the picture zooms in slowly, growing upwards so it stays on the bottom edge of the section */}
+        <motion.div {...fadeUpOnLoad(0.3)} className="group mx-auto w-full max-w-md md:max-w-none">
           <Image
             src="/images/blog_hero_image.webp"
             alt="Student working on a laptop"
@@ -68,7 +72,7 @@ export default function BlogHero({
             preload
             fetchPriority="high"
             sizes="(min-width: 1280px) 592px, (min-width: 768px) 50vw, (min-width: 480px) 448px, 100vw"
-            className="h-auto w-full"
+            className="h-auto w-full origin-bottom transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         </motion.div>
       </div>
