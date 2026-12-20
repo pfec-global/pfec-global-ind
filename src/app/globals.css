@@ -391,3 +391,14 @@ h1[data-enter],
 :where(.hero-custom-code .btn:hover) {
   opacity: 0.9;
 }
+
+/* The progress bar of the review toast (src/components/ReviewToast.js): fills from the left (transform only) */
+@keyframes toast-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* Used from CSS (not only from the component's style) so the build keeps the keyframes; --toast-ms is set there */
+.toast-progress {
+  animation: toast-progress var(--toast-ms, 7000ms) linear both;
+}
